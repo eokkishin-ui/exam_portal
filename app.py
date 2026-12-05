@@ -20,12 +20,18 @@ import random
 import re
 from datetime import date, datetime, timedelta
 
-from flask import Flask, abort, redirect, render_template, request, send_from_directory, session, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+import library
+import quiz
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # 한 번에 올릴 수 있는 파일 크기: 20MB
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"         # 다른 사이트에서 몰래 보내는 요청 막기
+app.register_blueprint(library.bp)                    # 자료실 (library.py)
+app.register_blueprint(quiz.bp)                       # 예상문제 (quiz.py)
 
 # 프로그램이 시작될 때(직접 실행이든, 서버(PythonAnywhere)가 불러오든) DB를 준비해요.
 db.init_db()
@@ -157,7 +163,7 @@ def home():
 
 def card_label(c):
     """카드를 한 줄로 요약 (홈 화면 '취약 카드' 목록용)."""
-    if c["k"] == "조문":
+    if c["k"] in ("조문", "이론"):
         return f'{c["no"]} {c["t"]}'
     return c["q"]
 
@@ -190,7 +196,7 @@ def study():
     if grp:
         sql += " AND (c.grp IS NULL OR c.grp = ?)"; params.append(grp)
     if star:
-        sql += " AND (c.kind != '조문' OR c.stars >= 3)"
+        sql += " AND (c.kind NOT IN ('조문', '이론') OR c.stars >= 3)"
     if scope == "hideKnown":
         sql += " AND (s.last_result IS NULL OR s.last_result != 'know')"
     elif scope == "missOnly":
@@ -204,7 +210,7 @@ def study():
         kinds = ["전체"] + [r[0] for r in conn.execute(
             "SELECT kind FROM cards WHERE subject = ? GROUP BY kind ORDER BY MIN(seq)", (subject,))]
         groups = [r[0] for r in conn.execute(
-            """SELECT grp FROM cards WHERE subject = ? AND kind = '조문' AND grp IS NOT NULL
+            """SELECT grp FROM cards WHERE subject = ? AND kind IN ('조문', '이론') AND grp IS NOT NULL
                GROUP BY grp ORDER BY MIN(seq)""", (subject,))]
         # 방금 본 카드의 순서 번호 (필터에서 빠졌더라도 찾을 수 있게 따로 조회)
         cur = conn.execute("SELECT seq FROM cards WHERE id = ?", (card_id,)).fetchone() if card_id else None
@@ -283,23 +289,19 @@ def load_doc(slug):
 
 def doc_link_for(subject, card):
     """조문 카드라면, 정리본에서 그 조문이 있는 위치(#id) 주소를 만들어 줘요."""
-    if card.get("k") != "조문":
+    if card.get("k") not in ("조문", "이론"):
         return None
     for slug, _title, subj, grp in db.DOCS:
         if subj == subject and (not grp or grp == card.get("g")):
             for level, hid, text in load_doc(slug)[1]:
-                if text.startswith(card["no"] + "(") or text == card["no"]:
+                if text.startswith(card["no"] + "(") or text.startswith(card["no"] + " ") or text == card["no"]:
                     return url_for("doc_view", slug=slug) + "#" + hid
     return None
 
 
 @app.route("/docs")
 def docs():
-    items = []
-    for slug, title, subj, grp in db.DOCS:
-        size = (DOCS_DIR / f"{slug}.docx").stat().st_size // 1024
-        items.append(dict(slug=slug, title=title, subject=SUBJECT_NAMES.get(subj, ""), size=size))
-    return render_template("docs.html", items=items)
+    return redirect(url_for("library.index"))       # 예전 주소 → 새 자료실로
 
 
 @app.route("/docs/<slug>")
@@ -310,6 +312,12 @@ def doc_view(slug):
     html, heads = load_doc(slug)
     toc = [h for h in heads if h[0] <= 2]          # 목차에는 큰 제목(h1, h2)만
     return render_template("doc_view.html", slug=slug, title=match[0][1], html=html, toc=toc)
+
+
+@app.errorhandler(413)
+def too_large(_e):
+    flash("파일이 너무 커요. 한 번에 20MB까지 올릴 수 있어요.")
+    return redirect(request.referrer or url_for("library.index"))
 
 
 @app.route("/docs/<slug>/download")

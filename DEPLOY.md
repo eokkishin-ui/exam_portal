@@ -103,7 +103,11 @@ GitHub → Settings → Developer settings → Personal access tokens → **Fine
    ```
 3. **Web** 화면에서 **Reload**
 
-학습 기록(`portal.db`)은 git에 들어 있지 않아서 업데이트해도 그대로 남아요.
+학습 기록(`portal.db`)과 자료실에 올린 파일(`uploads` 폴더)은 git에 들어 있지 않아서 업데이트해도 그대로 남아요.
+
+> **처음 한 번만 (자료실 Word 미리보기용)**: Bash 콘솔에서 `pip install --user python-docx` 를 실행하고 Reload 하세요.
+> 설치하지 않아도 포털은 동작하고, Word 파일은 "내려받기"로 열 수 있어요.
+> 무료 계정의 저장공간은 512MB예요. 큰 PDF를 많이 올리면 금방 찰 수 있으니 자료실 상단의 "사용 중" 용량을 가끔 확인하세요.
 
 ---
 

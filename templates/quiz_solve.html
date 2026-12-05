@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} 예상문제{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('quiz.index') }}">← 예상문제</a></p>
+<h1>{{ name }} 예상문제</h1>
+
+<form class="filters" method="get" action="{{ url_for('quiz.solve', subject=subject) }}">
+  <div class="row">
+    <select name="mode" onchange="this.form.submit()" aria-label="풀 문제">
+      {% for k, v in modes.items() %}<option value="{{ k }}" {{ 'selected' if filters.mode == k }}>{{ v }}</option>{% endfor %}
+    </select>
+    <select name="order" onchange="this.form.submit()" aria-label="순서">
+      {% for k, v in orders.items() %}<option value="{{ k }}" {{ 'selected' if filters.order == k }}>{{ v }}</option>{% endfor %}
+    </select>
+    <select name="topic" onchange="this.form.submit()" aria-label="단원">
+      <option value="">단원: 전체</option>
+      {% for t in topics %}<option {{ 'selected' if filters.topic == t }}>{{ t }}</option>{% endfor %}
+    </select>
+  </div>
+</form>
+
+{% if not q %}
+<div class="card empty">
+  {% if filters.mode == 'wrong' %}<b>틀린 문제가 없어요! 👏</b>
+  {% elif filters.mode == 'unsolved' %}<b>이 범위의 문제를 모두 풀었어요.</b><p>"틀린 문제만"으로 복습해 보세요.</p>
+  {% else %}<b>문제가 없어요.</b>{% endif %}
+</div>
+{% else %}
+<div class="pos">
+  <span>{% if filters.order == 'seq' %}<b>{{ position }}</b> / {{ count }}{% else %}{{ count }}문제 중 무작위{% endif %}</span>
+  <span class="nav"><a href="{{ url_for('quiz.solve', subject=subject, after=q.id, **filters) }}">건너뛰기 →</a></span>
+</div>
+<form class="card quiz" method="post" action="{{ url_for('quiz.answer', subject=subject) }}">
+  <div class="meta"><span class="tag">{{ q.topic }}</span><span>{{ q.id }}{% if last == 1 %} · 지난번 맞음{% elif last == 0 %} · 지난번 틀림{% endif %}</span></div>
+  <div class="qtext">{{ q.question }}</div>
+  {% if q.box %}<div class="qbox">{{ q.box }}</div>{% endif %}
+  <input type="hidden" name="qid" value="{{ q.id }}">
+  {% for k, v in filters.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+  <div class="choices">
+    {% for c in q.choices %}
+    <label class="choice"><input type="radio" name="chosen" value="{{ loop.index }}" required><span class="num">{{ '①②③④'[loop.index0] }}</span><span>{{ c }}</span></label>
+    {% endfor %}
+  </div>
+  <button class="btn big">채점하기</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -13,11 +13,14 @@
   <a class="brand" href="{{ url_for('home') }}">시험준비 포털</a>
   <a href="{{ url_for('home') }}">홈</a>
   <a href="{{ url_for('study') }}">암기카드</a>
-  <a href="{{ url_for('docs') }}">자료실</a>
+  <a href="{{ url_for('quiz.index') }}">예상문제</a>
+  <a href="{{ url_for('library.index') }}">자료실</a>
   <a href="{{ url_for('settings') }}">설정</a>
   {% if session.logged_in %}<a href="{{ url_for('logout') }}">로그아웃</a>{% endif %}
 </nav>
 <main class="wrap">
+{# flash(): 한 번만 보여 주는 알림 메시지 (예: "파일을 올렸어요") #}
+{% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
 {% block content %}{% endblock %}
 </main>
 </body>

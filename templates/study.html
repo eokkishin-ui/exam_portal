@@ -61,13 +61,13 @@
 {% else %}
 <div class="card">
   <div class="meta">
-    <span class="tag">{% if card.k == '조문' %}{{ card.ch }}{% elif card.k == 'OX' %}기출 변형 OX{% else %}{{ card.k }}{% endif %}</span>
+    <span class="tag">{% if card.k in ('조문', '이론') %}{{ card.ch }}{% elif card.k == 'OX' %}기출 변형 OX{% else %}{{ card.k }}{% endif %}</span>
     <span>{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
       {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
   </div>
 
   {# ── 앞면 ── #}
-  {% if card.k == '조문' %}
+  {% if card.k in ('조문', '이론') %}
     <div class="no">{{ card.no }}{% if card.tag %} <span class="newtag">{{ card.tag }}</span>{% endif %}</div><div class="ttl">{{ card.t }}</div>
     {% if card.note %}<p class="cnote">{{ card.note }}</p>{% endif %}
   {% else %}
@@ -78,11 +78,11 @@
   {# ── 뒷면 (정답) ── #}
   {% if show %}
   <div class="ans">
-    {% if card.k == '조문' %}
+    {% if card.k in ('조문', '이론') %}
       {% if card.p %}<ul class="pts">{% for p in card.p %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
-      <details {{ 'open' if not card.p }}><summary>조문 원문 보기</summary>
+      <details {{ 'open' if not card.p }}><summary>{{ '핵심이론 설명 보기' if card.k == '이론' else '조문 원문 보기' }}</summary>
         <div class="law">{% for t in card.tx %}<p>{{ t }}</p>{% endfor %}</div></details>
-      {% if card.doc_link %}<a class="doclink" href="{{ card.doc_link }}">정리본에서 이 조문 보기 →</a>{% endif %}
+      {% if card.doc_link %}<a class="doclink" href="{{ card.doc_link }}">정리본에서 {{ '이 단원' if card.k == '이론' else '이 조문' }} 보기 →</a>{% endif %}
     {% elif card.k == 'OX' %}
       <div class="verdict {{ 'good' if pick == card.ox else 'bad' }}">{{ '정답!' if pick == card.ox else '오답' }} · 정답은 {{ card.ox }}</div>
       {% if card.w %}<div class="big">{{ card.w }}</div>{% endif %}

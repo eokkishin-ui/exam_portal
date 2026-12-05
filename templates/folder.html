@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ folder.name }} · 자료실{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('library.index') }}">← 자료실</a></p>
+<h1>📁 {{ folder.name }}</h1>
+
+{# enctype="multipart/form-data" 가 있어야 파일을 보낼 수 있어요 #}
+<form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('library.upload', folder_id=folder.id) }}">
+  <label class="drop">
+    <input type="file" name="files" multiple required>
+    <span>여기를 눌러 파일 고르기 (여러 개 가능, 한 번에 최대 20MB)</span>
+  </label>
+  <button class="btn">올리기</button>
+</form>
+<p class="note">올릴 수 있는 종류: {{ allowed }}</p>
+
+{% if files %}
+<div class="filelist">
+  {% for f in files %}
+  <div class="fileitem">
+    <a class="fname" href="{{ url_for('library.view', file_id=f.id) }}"><span class="ext">{{ f.ext|upper }}</span>{{ f.name }}</a>
+    <span class="s">{{ f.size }} · {{ f.date }}</span>
+    <span class="acts">
+      <a href="{{ url_for('library.download', file_id=f.id) }}">내려받기</a>
+      {% if others %}
+      <form method="post" action="{{ url_for('library.move', file_id=f.id) }}">
+        <select name="folder_id" onchange="this.form.submit()" aria-label="다른 폴더로 옮기기">
+          <option value="">옮기기…</option>
+          {% for o in others %}<option value="{{ o.id }}">{{ o.name }}</option>{% endfor %}
+        </select>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('library.delete', file_id=f.id) }}" onsubmit="return confirm('{{ f.name }} 파일을 지울까요?')">
+        <button class="linkbtn danger">지우기</button>
+      </form>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><b>아직 파일이 없어요.</b><p>위에서 파일을 골라 올려 보세요.</p></div>
+{% endif %}
+
+<h2>폴더 관리</h2>
+<form class="inline-form" method="post" action="{{ url_for('library.folder_rename', folder_id=folder.id) }}">
+  <input type="text" name="name" value="{{ folder.name }}" maxlength="60" required aria-label="폴더 이름">
+  <button class="btn ghost">이름 바꾸기</button>
+</form>
+<form method="post" action="{{ url_for('library.folder_delete', folder_id=folder.id) }}" onsubmit="return confirm('폴더와 안의 파일 {{ files|length }}개를 모두 지울까요?')">
+  <button class="btn ghost danger">이 폴더 지우기</button>
+</form>
+{% endblock %}

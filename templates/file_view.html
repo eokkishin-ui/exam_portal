@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ f.name }} · 자료실{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('library.folder', folder_id=f.folder_id) }}">← 폴더로</a></p>
+<h1 class="fname-title">{{ f.name }}</h1>
+<div class="links" style="margin-bottom:14px">
+  <a class="btn ghost" href="{{ url_for('library.download', file_id=f.id) }}">내려받기</a>
+</div>
+{% if kind == 'pdf' %}
+  <iframe class="pdf" src="{{ url_for('library.raw', file_id=f.id) }}" title="{{ f.name }}"></iframe>
+  <p class="note">PDF가 안 보이면(일부 휴대폰) 내려받기로 열어 주세요.</p>
+{% elif kind == 'image' %}
+  <img class="preview" src="{{ url_for('library.raw', file_id=f.id) }}" alt="{{ f.name }}">
+{% elif kind == 'text' %}
+  <pre class="doc textview">{{ body }}</pre>
+{% elif kind == 'docx' %}
+  {# body 는 서버에서 글자를 안전하게 바꿔(escape) 만든 HTML 이에요 #}
+  <article class="doc">{{ body|safe }}</article>
+{% else %}
+  <div class="card empty"><b>{{ ext|upper }} 파일은 미리보기가 없어요.</b><p>내려받아서 열어 주세요.</p></div>
+{% endif %}
+{% endblock %}

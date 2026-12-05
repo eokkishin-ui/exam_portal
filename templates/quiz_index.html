@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}예상문제 · 시험준비 포털{% endblock %}
+{% block content %}
+<h1>예상문제</h1>
+<p class="note">4지선다 문제를 먼저 풀고, 채점한 뒤 정답과 해설을 확인해요. 실제 시험처럼 과목당 25문항씩 풀어 보는 것도 좋아요.</p>
+
+{% for s in stats %}
+<section class="subject quizbox">
+  <div class="srow">
+    <b>📂 {{ s.name }}</b>
+    <span>{{ s.solved }} / {{ s.total }}문제 풀이{% if s.rate is not none %} · 정답률 <b>{{ s.rate }}%</b>{% endif %}</span>
+  </div>
+  <div class="meter"><i style="width: {{ (s.solved / s.total * 100)|round if s.total else 0 }}%"></i></div>
+  <div class="links">
+    <a class="btn" href="{{ url_for('quiz.solve', subject=s.code, mode='unsolved') }}">{{ '이어서 풀기' if s.solved else '처음부터 풀기' }}</a>
+    <a class="btn ghost" href="{{ url_for('quiz.solve', subject=s.code, order='shuffle') }}">섞어서 풀기</a>
+    {% if s.wrong %}<a class="btn ghost miss" href="{{ url_for('quiz.solve', subject=s.code, mode='wrong') }}">틀린 문제 {{ s.wrong }}개 다시</a>{% endif %}
+  </div>
+  <details class="topics">
+    <summary>단원별로 풀기</summary>
+    <div class="chips">
+      {% for t in s.topics %}<a class="chip" href="{{ url_for('quiz.solve', subject=s.code, topic=t) }}">{{ t }}</a>{% endfor %}
+    </div>
+  </details>
+  {% if s.solved %}
+  <form method="post" action="{{ url_for('quiz.reset', subject=s.code) }}" onsubmit="return confirm('{{ s.name }} 풀이 기록을 지우고 처음부터 풀까요?')">
+    <button class="linkbtn">풀이 기록 초기화</button>
+  </form>
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

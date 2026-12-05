@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+# uploads: 자료실에 직접 올린 파일 (서버에만 보관)
+uploads/
