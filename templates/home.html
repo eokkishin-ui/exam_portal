@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{# extends: base.html 의 뼈대를 그대로 쓰고, content 부분만 채워요 #}
+{% block content %}
+<h1>오늘의 시험준비</h1>
+
+<section class="ddays">
+  {% for e in exams %}
+  <div class="dday">
+    <div class="dname">{{ e.name }}</div>
+    <div class="dnum">{% if e.dday > 0 %}D-{{ e.dday }}{% elif e.dday == 0 %}D-DAY{% else %}종료{% endif %}</div>
+    <div class="ddate">{{ e.date }}</div>
+  </div>
+  {% endfor %}
+  <div class="dday today">
+    <div class="dname">오늘 본 카드</div>
+    <div class="dnum">{{ today_count }}<small>장</small></div>
+    <div class="ddate"><a href="{{ url_for('study', scope='hideKnown') }}">이어서 공부하기 →</a></div>
+  </div>
+</section>
+{% if exams|selectattr('date','equalto','2027-04-01')|list %}
+<p class="note">시험일이 임시 날짜(2027-04-01)로 되어 있어요. 정확한 날짜가 나오면 <a href="{{ url_for('settings') }}">설정</a>에서 바꿔 주세요.</p>
+{% endif %}
+
+<h2>과목별 진도</h2>
+{% for s in subjects %}
+<div class="subject">
+  <div class="srow">
+    <b>{{ s.name }}</b>
+    <span>{{ s.known }} / {{ s.total }}장 외움 · 헷갈림 {{ s.missed }}장</span>
+  </div>
+  <div class="meter"><i style="width: {{ s.pct }}%"></i></div>
+  <div class="srow small">
+    <span>진도 {{ s.pct }}% · 남은 카드 {{ s.left }}장</span>
+    {% if s.daily %}<span>시험일까지 하루 <b>{{ s.daily }}장</b>씩</span>{% endif %}
+  </div>
+  <div class="links">
+    <a class="btn" href="{{ url_for('study', subject=s.code, scope='hideKnown') }}">안 외운 카드 공부</a>
+    <a class="btn ghost" href="{{ url_for('study', subject=s.code, scope='missOnly') }}">헷갈린 카드 복습</a>
+  </div>
+</div>
+{% endfor %}
+
+<h2>최근 14일 학습량</h2>
+<div class="hist">
+  {% for h in history %}
+  <div class="col" title="{{ h.label }}: {{ h.n }}장">
+    <span class="n">{{ h.n if h.n else '' }}</span>
+    <i style="height: {{ (h.n / peak * 100)|round }}%"></i>
+    <span class="d">{{ h.label if loop.index0 % 2 == 1 else '' }}&nbsp;</span>
+  </div>
+  {% endfor %}
+</div>
+
+<h2>자주 헷갈리는 카드</h2>
+{% if weak %}
+<ol class="weak">
+  {% for w in weak %}<li>{{ w.label }} <span class="miss">헷갈림 {{ w.miss }}회</span></li>{% endfor %}
+</ol>
+{% else %}
+<p class="note">아직 기록이 없어요. 암기카드에서 "헷갈림"을 누른 카드가 여기에 모여요.</p>
+{% endif %}
+{% endblock %}

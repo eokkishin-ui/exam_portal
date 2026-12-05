@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ '비밀번호 만들기' if mode == 'setup' else '로그인' }} · 시험준비 포털{% endblock %}
+{% block content %}
+<div class="login">
+  {% if mode == 'setup' %}
+    <h1>비밀번호 만들기</h1>
+    <p class="note">처음 실행했어요. 포털에 들어올 때 쓸 비밀번호를 정해 주세요. (8자 이상)</p>
+    <form method="post">
+      <label>비밀번호<input type="password" name="pw" autocomplete="new-password" minlength="8" required autofocus></label>
+      <label>비밀번호 한 번 더<input type="password" name="pw2" autocomplete="new-password" minlength="8" required></label>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <button class="btn big">만들고 시작하기</button>
+    </form>
+  {% else %}
+    <h1>로그인</h1>
+    <form method="post">
+      <label>비밀번호<input type="password" name="pw" autocomplete="current-password" required autofocus></label>
+      <label class="tg"><input type="checkbox" name="remember" value="1" checked> 30일 동안 로그인 유지</label>
+      {% if error %}<p class="error">{{ error }}</p>{% endif %}
+      <button class="btn big">들어가기</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

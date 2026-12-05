@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · 자료실{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('docs') }}">← 자료실</a></p>
+<h1 id="top">{{ title }}</h1>
+<div class="links" style="margin-bottom:14px">
+  <a class="btn ghost" href="{{ url_for('doc_download', slug=slug) }}">Word 원본 내려받기</a>
+</div>
+<details class="toc" open>
+  <summary>목차</summary>
+  <ol>
+    {% for level, hid, text in toc %}
+    <li class="l{{ level }}"><a href="#{{ hid }}">{{ text }}</a></li>
+    {% endfor %}
+  </ol>
+</details>
+{# html 은 정리본(Word)을 변환한 내용이라 그대로 보여 줘요 (|safe) #}
+<article class="doc">{{ html|safe }}</article>
+<a class="totop" href="#top" aria-label="맨 위로">↑</a>
+{% endblock %}

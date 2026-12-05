@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}암기카드 · 시험준비 포털{% endblock %}
+{% block content %}
+<h1>{{ subjects[filters.subject] }} 암기카드</h1>
+
+<nav class="subjects">
+  {% for code, name in subjects.items() %}
+  <a class="{{ 'on' if filters.subject == code }}" href="{{ url_for('study', subject=code, scope=filters.scope, order=filters.order) }}">{{ name }}</a>
+  {% endfor %}
+</nav>
+
+{# 필터: form 을 GET 으로 보내면 선택값이 주소 뒤(?kind=...)에 붙어요 #}
+<form class="filters" method="get" action="{{ url_for('study') }}">
+  <input type="hidden" name="subject" value="{{ filters.subject }}">
+  <div class="chips">
+    {% for k in kinds %}
+    <button name="kind" value="{{ k }}" class="chip {{ 'on' if filters.kind == k }}">{{ k }}</button>
+    {% endfor %}
+  </div>
+  <div class="row">
+    <select name="grp" onchange="this.form.submit()">
+      <option value="">범위: 전체</option>
+      {% for g in groups %}<option {{ 'selected' if filters.grp == g }}>{{ g }}</option>{% endfor %}
+    </select>
+    <select name="scope" onchange="this.form.submit()">
+      {% for key, label in scopes.items() %}
+      <option value="{{ key }}" {{ 'selected' if filters.scope == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <select name="order" onchange="this.form.submit()">
+      {% for key, label in orders.items() %}
+      <option value="{{ key }}" {{ 'selected' if filters.order == key }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label class="tg"><input type="checkbox" name="star" value="1" {{ 'checked' if filters.star }} onchange="this.form.submit()"> ★★★만</label>
+  </div>
+  {# 칩 버튼을 누르지 않고 select 를 바꿨을 때도 현재 종류가 유지되도록 #}
+  <input type="hidden" name="kind" value="{{ filters.kind }}">
+</form>
+
+<div class="pos">
+  {% if filters.order == 'seq' %}
+    <span>정리본 순서대로 · <b>{{ position }}</b> / {{ count }}</span>
+  {% else %}
+    <span>조건에 맞는 카드 {{ count }}장 중 무작위로 한 장씩</span>
+  {% endif %}
+  {% if card %}
+  <span class="nav">
+    {% if filters.order == 'seq' %}<a href="{{ url_for('study', id=card.id, nav='prev', **filters) }}">← 이전</a>{% endif %}
+    <a href="{{ url_for('study', id=card.id, **filters) }}">{{ '다음 →' if filters.order == 'seq' else '건너뛰기 →' }}</a>
+  </span>
+  {% endif %}
+</div>
+
+{% if not card %}
+<div class="card empty">
+  {% if filters.scope == 'hideKnown' %}<b>이 범위는 모두 외웠어요!</b><p>"외운 카드: 모두 포함"으로 바꾸면 다시 볼 수 있어요.</p>
+  {% elif filters.scope == 'missOnly' %}<b>헷갈린 카드가 없어요.</b>
+  {% else %}<b>조건에 맞는 카드가 없어요.</b>{% endif %}
+</div>
+{% else %}
+<div class="card">
+  <div class="meta">
+    <span class="tag">{% if card.k == '조문' %}{{ card.ch }}{% elif card.k == 'OX' %}기출 변형 OX{% else %}{{ card.k }}{% endif %}</span>
+    <span>{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
+      {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
+  </div>
+
+  {# ── 앞면 ── #}
+  {% if card.k == '조문' %}
+    <div class="no">{{ card.no }}{% if card.tag %} <span class="newtag">{{ card.tag }}</span>{% endif %}</div><div class="ttl">{{ card.t }}</div>
+    {% if card.note %}<p class="cnote">{{ card.note }}</p>{% endif %}
+  {% else %}
+    <div class="q">{{ card.q }}</div>
+    {% if card.hint and not show %}<p class="cnote">{{ card.hint }}</p>{% endif %}
+  {% endif %}
+
+  {# ── 뒷면 (정답) ── #}
+  {% if show %}
+  <div class="ans">
+    {% if card.k == '조문' %}
+      {% if card.p %}<ul class="pts">{% for p in card.p %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+      <details {{ 'open' if not card.p }}><summary>조문 원문 보기</summary>
+        <div class="law">{% for t in card.tx %}<p>{{ t }}</p>{% endfor %}</div></details>
+      {% if card.doc_link %}<a class="doclink" href="{{ card.doc_link }}">정리본에서 이 조문 보기 →</a>{% endif %}
+    {% elif card.k == 'OX' %}
+      <div class="verdict {{ 'good' if pick == card.ox else 'bad' }}">{{ '정답!' if pick == card.ox else '오답' }} · 정답은 {{ card.ox }}</div>
+      {% if card.w %}<div class="big">{{ card.w }}</div>{% endif %}
+    {% else %}
+      <div class="big">{{ card.a }}</div><span class="ref">{{ card.r }}</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+{# ── 버튼 ── #}
+{% if not show %}
+  {% if card.k == 'OX' %}
+  <div class="actions two">
+    <a class="btn big o" href="{{ url_for('study', id=card.id, pick='O', **filters) }}">O</a>
+    <a class="btn big x" href="{{ url_for('study', id=card.id, pick='X', **filters) }}">X</a>
+  </div>
+  {% else %}
+  <div class="actions"><a class="btn big" href="{{ url_for('study', id=card.id, show='1', **filters) }}">정답 보기</a></div>
+  {% endif %}
+{% else %}
+  <form class="actions two" method="post" action="{{ url_for('mark') }}">
+    <input type="hidden" name="card_id" value="{{ card.id }}">
+    {% for k, v in filters.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button class="btn big miss" name="result" value="miss">헷갈림</button>
+    <button class="btn big know" name="result" value="know">외웠음</button>
+  </form>
+{% endif %}
+{% endif %}
+{% endblock %}

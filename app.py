@@ -1,0 +1,363 @@
+"""
+app.py — 시험준비 포털의 '본체' 파일
+
+Flask에서는 "어떤 주소(URL)로 들어오면 어떤 함수를 실행할지"를
+@app.route("주소") 로 정해 줍니다. 이 연결을 '라우트(route)'라고 불러요.
+
+  /                 → home()      : 홈 대시보드 (D-day, 진도, 오늘 학습량)
+  /study            → study()     : 암기카드 공부 화면
+  /mark  (POST)     → mark()      : '외웠음/헷갈림' 결과 저장
+  /settings         → settings()  : 시험 날짜 바꾸기
+  /reset (POST)     → reset()     : 학습 기록 초기화
+  /login, /logout   → 로그인 / 로그아웃
+  /setup            → 처음 실행할 때 비밀번호 만들기
+
+실행 방법:  python app.py   →  브라우저에서 http://127.0.0.1:5000
+"""
+import json
+import math
+import random
+import re
+from datetime import date, datetime, timedelta
+
+from flask import Flask, abort, redirect, render_template, request, send_from_directory, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+
+import db
+
+app = Flask(__name__)
+
+# 프로그램이 시작될 때(직접 실행이든, 서버(PythonAnywhere)가 불러오든) DB를 준비해요.
+db.init_db()
+app.secret_key = db.get_config("secret_key")          # 로그인 상태를 안전하게 보관하는 열쇠
+app.permanent_session_lifetime = timedelta(days=30)   # '로그인 유지' 기간
+
+SUBJECT_NAMES = {code: name for code, name, _exam, _file in db.SUBJECTS}
+DOCS_DIR = db.BASE_DIR / "docs"
+SCOPES = {"all": "외운 카드: 모두 포함", "hideKnown": "외운 카드 제외", "missOnly": "헷갈린 카드만"}
+ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
+
+
+def now_str():
+    """지금 시각을 'YYYY-MM-DD HH:MM:SS' 글자로 (내 컴퓨터 시간 기준)."""
+    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+# ─────────────────────────────── 로그인 ───────────────────────────────
+# 비밀번호는 그대로 저장하지 않고 '해시'(되돌릴 수 없는 암호문)로 바꿔 저장해요.
+OPEN_PAGES = {"login", "setup", "static"}   # 로그인 없이 열 수 있는 화면
+
+
+@app.before_request
+def require_login():
+    """모든 요청 전에 먼저 실행돼요. 로그인 안 했으면 로그인 화면으로 보내요."""
+    if request.endpoint in OPEN_PAGES:
+        return None
+    if db.get_config("password_hash") is None:
+        return redirect(url_for("setup"))       # 비밀번호가 아직 없으면 만들기부터
+    if not session.get("logged_in"):
+        return redirect(url_for("login", next=request.path))
+    return None
+
+
+@app.route("/setup", methods=["GET", "POST"])
+def setup():
+    """처음 한 번: 비밀번호 만들기. 이미 만들었으면 로그인 화면으로."""
+    if db.get_config("password_hash") is not None:
+        return redirect(url_for("login"))
+    error = ""
+    if request.method == "POST":
+        pw, pw2 = request.form.get("pw", ""), request.form.get("pw2", "")
+        if len(pw) < 8:
+            error = "비밀번호는 8자 이상으로 만들어 주세요."
+        elif pw != pw2:
+            error = "두 비밀번호가 서로 달라요."
+        else:
+            db.set_config("password_hash", generate_password_hash(pw))
+            session.permanent = True
+            session["logged_in"] = True
+            return redirect(url_for("home"))
+    return render_template("login.html", mode="setup", error=error)
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = ""
+    if request.method == "POST":
+        stored = db.get_config("password_hash")
+        if stored and check_password_hash(stored, request.form.get("pw", "")):
+            session.permanent = request.form.get("remember") == "1"
+            session["logged_in"] = True
+            nxt = request.args.get("next", "")
+            # 다른 사이트로 튀지 않도록, 우리 사이트 안의 주소('/...')만 허용
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("home"))
+        error = "비밀번호가 맞지 않아요."
+    return render_template("login.html", mode="login", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
+# ─────────────────────────────── 홈 대시보드 ───────────────────────────────
+@app.route("/")
+def home():
+    today = date.today()
+    with db.get_conn() as conn:
+        exams = conn.execute("SELECT * FROM exams ORDER BY exam_date").fetchall()
+
+        # 과목별 진도: 전체 카드 수, 외운 수, 헷갈린 수
+        subjects = []
+        for code, name, exam_code, _file in db.SUBJECTS:
+            row = conn.execute(
+                """SELECT COUNT(*) AS total,
+                          SUM(CASE WHEN s.last_result='know' THEN 1 ELSE 0 END) AS known,
+                          SUM(CASE WHEN s.last_result='miss' THEN 1 ELSE 0 END) AS missed
+                   FROM cards c LEFT JOIN card_state s ON s.card_id = c.id
+                   WHERE c.subject = ?""", (code,)).fetchone()
+            total, known, missed = row["total"], row["known"] or 0, row["missed"] or 0
+            exam = next((e for e in exams if e["code"] == exam_code), None)
+            days_left = (date.fromisoformat(exam["exam_date"]) - today).days if exam else 0
+            left = total - known
+            # 오늘 학습량 = 남은 카드 ÷ 남은 날짜 (최소 10장)
+            daily = max(10, math.ceil(left / days_left)) if days_left > 0 and left > 0 else 0
+            subjects.append(dict(code=code, name=name, total=total, known=known,
+                                 missed=missed, left=left, daily=daily,
+                                 pct=round(known / total * 100) if total else 0))
+
+        # 오늘 본 카드 수
+        today_count = conn.execute(
+            "SELECT COUNT(*) FROM study_log WHERE studied_at LIKE ?",
+            (today.isoformat() + "%",)).fetchone()[0]
+
+        # 최근 14일 날짜별 학습량 (막대그래프용)
+        start = today - timedelta(days=13)
+        rows = conn.execute(
+            """SELECT substr(studied_at,1,10) AS d, COUNT(*) AS n FROM study_log
+               WHERE studied_at >= ? GROUP BY d""", (start.isoformat(),)).fetchall()
+        counts = {r["d"]: r["n"] for r in rows}
+        days = [(start + timedelta(days=i)) for i in range(14)]
+        history = [dict(label=f"{d.month}/{d.day}", n=counts.get(d.isoformat(), 0)) for d in days]
+        peak = max([h["n"] for h in history] + [1])
+
+        # 가장 많이 헷갈린 카드 5장 (취약 카드)
+        weak = conn.execute(
+            """SELECT c.data, s.miss_count FROM card_state s JOIN cards c ON c.id = s.card_id
+               WHERE s.last_result='miss' ORDER BY s.miss_count DESC, s.updated_at DESC LIMIT 5"""
+        ).fetchall()
+        weak = [dict(label=card_label(json.loads(w["data"])), miss=w["miss_count"]) for w in weak]
+
+    exam_view = [dict(name=e["name"], date=e["exam_date"],
+                      dday=(date.fromisoformat(e["exam_date"]) - today).days) for e in exams]
+    return render_template("home.html", exams=exam_view, subjects=subjects,
+                           today_count=today_count, history=history, peak=peak, weak=weak)
+
+
+def card_label(c):
+    """카드를 한 줄로 요약 (홈 화면 '취약 카드' 목록용)."""
+    if c["k"] == "조문":
+        return f'{c["no"]} {c["t"]}'
+    return c["q"]
+
+
+# ─────────────────────────────── 암기카드 ───────────────────────────────
+@app.route("/study")
+def study():
+    # 주소 뒤에 붙은 값(?kind=OX&scope=hideKnown ...)을 읽어요. 없으면 기본값.
+    subject = request.args.get("subject", "sangbeop")
+    if subject not in SUBJECT_NAMES:
+        subject = "sangbeop"
+    kind = request.args.get("kind", "전체")
+    grp = request.args.get("grp", "")
+    star = request.args.get("star") == "1"
+    scope = request.args.get("scope", "all")
+    card_id = request.args.get("id")          # 지금 보고 있는 카드 (정답 보기 때 사용)
+    show = request.args.get("show") == "1"    # 정답을 펼쳤는지
+    pick = request.args.get("pick")           # OX에서 고른 답
+    order = request.args.get("order", "shuffle")   # 'shuffle'(섞기) 또는 'seq'(순서대로)
+    nav = request.args.get("nav", "next")          # 순서대로 볼 때 'next'(다음) / 'prev'(이전)
+    if order not in ORDERS:
+        order = "shuffle"
+
+    # 조건에 맞는 카드만 고르는 SQL을 조립해요.
+    sql = """SELECT c.*, s.last_result FROM cards c
+             LEFT JOIN card_state s ON s.card_id = c.id WHERE c.subject = ?"""
+    params = [subject]
+    if kind != "전체":
+        sql += " AND c.kind = ?"; params.append(kind)
+    if grp:
+        sql += " AND (c.grp IS NULL OR c.grp = ?)"; params.append(grp)
+    if star:
+        sql += " AND (c.kind != '조문' OR c.stars >= 3)"
+    if scope == "hideKnown":
+        sql += " AND (s.last_result IS NULL OR s.last_result != 'know')"
+    elif scope == "missOnly":
+        sql += " AND s.last_result = 'miss'"
+
+    sql += " ORDER BY c.seq"                  # 정리본 순서대로 정렬
+
+    with db.get_conn() as conn:
+        rows = conn.execute(sql, params).fetchall()
+        # 이 과목에 있는 카드 종류와 범위 목록 (필터 버튼용, 정리본 순서대로)
+        kinds = ["전체"] + [r[0] for r in conn.execute(
+            "SELECT kind FROM cards WHERE subject = ? GROUP BY kind ORDER BY MIN(seq)", (subject,))]
+        groups = [r[0] for r in conn.execute(
+            """SELECT grp FROM cards WHERE subject = ? AND kind = '조문' AND grp IS NOT NULL
+               GROUP BY grp ORDER BY MIN(seq)""", (subject,))]
+        # 방금 본 카드의 순서 번호 (필터에서 빠졌더라도 찾을 수 있게 따로 조회)
+        cur = conn.execute("SELECT seq FROM cards WHERE id = ?", (card_id,)).fetchone() if card_id else None
+
+    filters = dict(subject=subject, kind=kind, grp=grp, star="1" if star else "", scope=scope, order=order)
+    card = None
+    position = 0
+    if rows:
+        same = [r for r in rows if r["id"] == card_id]
+        if card_id and (show or pick) and same:
+            # 정답 보기 중이면 같은 카드
+            row = same[0]
+        elif order == "seq":
+            # 순서대로: 방금 본 카드의 다음(또는 이전) 카드. 끝에 닿으면 처음(또는 끝)으로 돌아가요.
+            if cur is None:
+                row = rows[0]
+            elif nav == "prev":
+                before = [r for r in rows if r["seq"] < cur["seq"]]
+                row = before[-1] if before else rows[-1]
+            else:
+                after = [r for r in rows if r["seq"] > cur["seq"]]
+                row = after[0] if after else rows[0]
+        else:
+            # 섞어서: 무작위로 한 장 (방금 본 카드는 피해서)
+            pool = [r for r in rows if r["id"] != card_id] or rows
+            row = random.choice(pool)
+        position = rows.index(row) + 1
+        card = json.loads(row["data"])
+        card["last_result"] = row["last_result"]
+        card["doc_link"] = doc_link_for(subject, card)
+        if pick:
+            show = True
+
+    return render_template("study.html", card=card, count=len(rows), show=show, pick=pick,
+                           position=position, filters=filters, kinds=kinds, groups=groups,
+                           scopes=SCOPES, orders=ORDERS, subjects=SUBJECT_NAMES)
+
+
+@app.route("/mark", methods=["POST"])
+def mark():
+    """'외웠음/헷갈림' 버튼을 누르면 여기로 와요. 기록을 저장하고 다음 카드로 이동."""
+    card_id = request.form["card_id"]
+    result = request.form["result"]           # 'know' 또는 'miss'
+    if result not in ("know", "miss"):
+        return redirect(url_for("study"))
+    with db.get_conn() as conn:
+        conn.execute(
+            f"""INSERT INTO card_state (card_id, last_result, {result}_count, updated_at)
+                VALUES (?, ?, 1, ?)
+                ON CONFLICT(card_id) DO UPDATE SET
+                  last_result = excluded.last_result,
+                  {result}_count = {result}_count + 1,
+                  updated_at = excluded.updated_at""",
+            (card_id, result, now_str()))
+        conn.execute("INSERT INTO study_log (card_id, result, studied_at) VALUES (?, ?, ?)",
+                     (card_id, result, now_str()))
+    # 필터 조건은 그대로 유지한 채 다음 카드로
+    keep = {k: request.form.get(k, "") for k in ("subject", "kind", "grp", "star", "scope", "order")}
+    return redirect(url_for("study", id=card_id, **keep))
+
+
+# ─────────────────────────────── 자료실 ───────────────────────────────
+_doc_cache = {}
+
+
+def load_doc(slug):
+    """정리본 HTML을 읽고, 목차(제목 목록)를 뽑아 둬요. 한 번 읽으면 기억(cache)해 둬요."""
+    if slug not in _doc_cache:
+        html = (DOCS_DIR / f"{slug}.html").read_text(encoding="utf-8")
+        # <h1 id="...">제목</h1> 형태에서 (단계, id, 제목글자) 를 뽑아요
+        heads = [(int(lv), hid, re.sub(r"<[^>]+>", "", text).strip())
+                 for lv, hid, text in re.findall(r'<h([1-3]) id="([^"]*)"[^>]*>(.*?)</h\1>', html)]
+        _doc_cache[slug] = (html, heads)
+    return _doc_cache[slug]
+
+
+def doc_link_for(subject, card):
+    """조문 카드라면, 정리본에서 그 조문이 있는 위치(#id) 주소를 만들어 줘요."""
+    if card.get("k") != "조문":
+        return None
+    for slug, _title, subj, grp in db.DOCS:
+        if subj == subject and (not grp or grp == card.get("g")):
+            for level, hid, text in load_doc(slug)[1]:
+                if text.startswith(card["no"] + "(") or text == card["no"]:
+                    return url_for("doc_view", slug=slug) + "#" + hid
+    return None
+
+
+@app.route("/docs")
+def docs():
+    items = []
+    for slug, title, subj, grp in db.DOCS:
+        size = (DOCS_DIR / f"{slug}.docx").stat().st_size // 1024
+        items.append(dict(slug=slug, title=title, subject=SUBJECT_NAMES.get(subj, ""), size=size))
+    return render_template("docs.html", items=items)
+
+
+@app.route("/docs/<slug>")
+def doc_view(slug):
+    match = [d for d in db.DOCS if d[0] == slug]
+    if not match:
+        abort(404)
+    html, heads = load_doc(slug)
+    toc = [h for h in heads if h[0] <= 2]          # 목차에는 큰 제목(h1, h2)만
+    return render_template("doc_view.html", slug=slug, title=match[0][1], html=html, toc=toc)
+
+
+@app.route("/docs/<slug>/download")
+def doc_download(slug):
+    match = [d for d in db.DOCS if d[0] == slug]
+    if not match:
+        abort(404)
+    # 내려받을 때 보이는 파일 이름은 한글 제목으로
+    name = match[0][1].split(" — ")[0].replace(" ", "_") + "_정리본.docx"
+    return send_from_directory(DOCS_DIR, f"{slug}.docx", as_attachment=True, download_name=name)
+
+
+# ─────────────────────────────── 설정 ───────────────────────────────
+@app.route("/settings", methods=["GET", "POST"])
+def settings():
+    message = ""
+    with db.get_conn() as conn:
+        if request.method == "POST" and request.form.get("form") == "password":
+            # 비밀번호 바꾸기
+            old, new = request.form.get("old", ""), request.form.get("new", "")
+            if not check_password_hash(db.get_config("password_hash"), old):
+                message = "지금 비밀번호가 맞지 않아요."
+            elif len(new) < 8:
+                message = "새 비밀번호는 8자 이상이어야 해요."
+            else:
+                db.set_config("password_hash", generate_password_hash(new))
+                message = "비밀번호를 바꿨어요."
+        elif request.method == "POST":
+            for code in request.form:
+                value = request.form[code]
+                try:
+                    date.fromisoformat(value)  # 날짜 형식이 맞는지 확인
+                except ValueError:
+                    continue
+                conn.execute("UPDATE exams SET exam_date = ? WHERE code = ?", (value, code))
+            message = "저장했어요."
+        exams = conn.execute("SELECT * FROM exams ORDER BY name").fetchall()
+    return render_template("settings.html", exams=exams, message=message)
+
+
+@app.route("/reset", methods=["POST"])
+def reset():
+    with db.get_conn() as conn:
+        conn.execute("DELETE FROM card_state")
+        conn.execute("DELETE FROM study_log")
+    return redirect(url_for("settings"))
+
+
+if __name__ == "__main__":
+    # host="0.0.0.0" 으로 바꾸면 같은 와이파이의 휴대폰에서도 접속할 수 있어요 (README 참고).
+    app.run(host="127.0.0.1", port=5000, debug=True)
