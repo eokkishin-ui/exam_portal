@@ -41,7 +41,7 @@ app.permanent_session_lifetime = timedelta(days=30)   # '로그인 유지' 기�
 SUBJECT_NAMES = {code: name for code, name, _exam, _file in db.SUBJECTS}
 DOCS_DIR = db.BASE_DIR / "docs"
 SCOPES = {"all": "외운 카드: 모두 포함", "hideKnown": "외운 카드 제외", "missOnly": "헷갈린 카드만"}
-ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
+ORDERS = {"shuffle": "순서대로 보기", "seq": "섞어서 보기"}
 
 
 def now_str():
