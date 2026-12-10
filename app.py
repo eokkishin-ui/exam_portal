@@ -41,7 +41,7 @@ app.permanent_session_lifetime = timedelta(days=30)   # '로그인 유지' 기�
 SUBJECT_NAMES = {code: name for code, name, _exam, _file in db.SUBJECTS}
 DOCS_DIR = db.BASE_DIR / "docs"
 SCOPES = {"all": "외운 카드: 모두 포함", "hideKnown": "외운 카드 제외", "missOnly": "헷갈린 카드만"}
-ORDERS = {"shuffle": "순서대로 보기", "seq": "섞어서 보기"}
+ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
 
 
 def now_str():
@@ -182,7 +182,7 @@ def study():
     card_id = request.args.get("id")          # 지금 보고 있는 카드 (정답 보기 때 사용)
     show = request.args.get("show") == "1"    # 정답을 펼쳤는지
     pick = request.args.get("pick")           # OX에서 고른 답
-    order = request.args.get("order", "shuffle")   # 'shuffle'(섞기) 또는 'seq'(순서대로)
+    order = request.args.get("order", "seq")   # 'shuffle'(섞기) 또는 'seq'(순서대로)
     nav = request.args.get("nav", "next")          # 순서대로 볼 때 'next'(다음) / 'prev'(이전)
     if order not in ORDERS:
         order = "shuffle"
