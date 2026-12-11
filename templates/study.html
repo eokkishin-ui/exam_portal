@@ -3,7 +3,7 @@
 {% block content %}
 <h1>{{ subjects[filters.subject] }} 암기카드</h1>
 
-<nav class="subjects">
+<nav class="subjects" aria-label="과목">
   {% for code, name in subjects.items() %}
   <a class="{{ 'on' if filters.subject == code }}" href="{{ url_for('study', subject=code, scope=filters.scope, order=filters.order) }}">{{ name }}</a>
   {% endfor %}
@@ -12,22 +12,22 @@
 {# 필터: form 을 GET 으로 보내면 선택값이 주소 뒤(?kind=...)에 붙어요 #}
 <form class="filters" method="get" action="{{ url_for('study') }}">
   <input type="hidden" name="subject" value="{{ filters.subject }}">
-  <div class="chips">
+  <div class="chips" role="group" aria-label="카드 종류">
     {% for k in kinds %}
-    <button name="kind" value="{{ k }}" class="chip {{ 'on' if filters.kind == k }}">{{ k }}</button>
+    <button name="kind" value="{{ k }}" class="chip {{ 'on' if filters.kind == k }}" aria-pressed="{{ 'true' if filters.kind == k else 'false' }}">{{ k }}</button>
     {% endfor %}
   </div>
   <div class="row">
-    <select name="grp" onchange="this.form.submit()">
+    <select name="grp" aria-label="범위" onchange="this.form.submit()">
       <option value="">범위: 전체</option>
       {% for g in groups %}<option {{ 'selected' if filters.grp == g }}>{{ g }}</option>{% endfor %}
     </select>
-    <select name="scope" onchange="this.form.submit()">
+    <select name="scope" aria-label="외운 카드 포함 여부" onchange="this.form.submit()">
       {% for key, label in scopes.items() %}
       <option value="{{ key }}" {{ 'selected' if filters.scope == key }}>{{ label }}</option>
       {% endfor %}
     </select>
-    <select name="order" onchange="this.form.submit()">
+    <select name="order" aria-label="카드 순서" onchange="this.form.submit()">
       {% for key, label in orders.items() %}
       <option value="{{ key }}" {{ 'selected' if filters.order == key }}>{{ label }}</option>
       {% endfor %}

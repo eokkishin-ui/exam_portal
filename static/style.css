@@ -11,6 +11,16 @@ a{color:var(--blue)}
 .top a{color:#fff;text-decoration:none;font-size:15px;opacity:.85}
 .top a:hover{opacity:1}
 .top .brand{font:700 18px "Gowun Batang",serif;opacity:1;margin-right:auto}
+.top a[aria-current=page]{opacity:1;font-weight:700;text-decoration:underline;text-underline-offset:6px}
+
+/* 키보드(Tab)로 이동할 때만 초점 테두리를 보여 줘요 */
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.top :focus-visible{outline-color:#fff}
+
+/* 페이지(카드)가 바뀔 때 부드럽게 넘어가요. 움직임 줄이기 설정을 켠 기기에서는 꺼져요 */
+@media (prefers-reduced-motion: no-preference){
+  @view-transition{navigation:auto}
+}
 .wrap{max-width:820px;margin:0 auto;padding:22px max(4vw,14px) 48px}
 h1{font:700 clamp(24px,4.5vw,32px)/1.15 "Gowun Batang",serif;margin:4px 0 16px}
 h2{font-size:18px;margin:30px 0 12px}

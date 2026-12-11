@@ -4,18 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}시험준비 포털{% endblock %}</title>
+{# 휴대폰 브라우저 주소창 색을 위쪽 메뉴 색과 맞춰요 #}
+<meta name="theme-color" content="#151a26">
+{# 글꼴 서버에 미리 연결해 두면 글꼴이 더 빨리 와요 #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
 {# url_for('static', ...) 는 static 폴더의 파일 주소를 만들어 줘요 #}
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-<nav class="top">
+{# aria-current: 지금 보고 있는 메뉴를 표시해요 (화면 읽기 프로그램도 알아들어요) #}
+<nav class="top" aria-label="주 메뉴">
   <a class="brand" href="{{ url_for('home') }}">시험준비 포털</a>
-  <a href="{{ url_for('home') }}">홈</a>
-  <a href="{{ url_for('study') }}">암기카드</a>
-  <a href="{{ url_for('quiz.index') }}">예상문제</a>
-  <a href="{{ url_for('library.index') }}">자료실</a>
-  <a href="{{ url_for('settings') }}">설정</a>
+  <a href="{{ url_for('home') }}" {{ 'aria-current=page' if request.endpoint == 'home' }}>홈</a>
+  <a href="{{ url_for('study') }}" {{ 'aria-current=page' if request.endpoint == 'study' }}>암기카드</a>
+  <a href="{{ url_for('quiz.index') }}" {{ 'aria-current=page' if request.blueprint == 'quiz' }}>예상문제</a>
+  <a href="{{ url_for('library.index') }}" {{ 'aria-current=page' if request.blueprint == 'library' }}>자료실</a>
+  <a href="{{ url_for('settings') }}" {{ 'aria-current=page' if request.endpoint == 'settings' }}>설정</a>
   {% if session.logged_in %}<a href="{{ url_for('logout') }}">로그아웃</a>{% endif %}
 </nav>
 <main class="wrap">

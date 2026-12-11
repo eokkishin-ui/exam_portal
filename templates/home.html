@@ -28,7 +28,7 @@
     <b>{{ s.name }}</b>
     <span>{{ s.known }} / {{ s.total }}장 외움 · 헷갈림 {{ s.missed }}장</span>
   </div>
-  <div class="meter"><i style="width: {{ s.pct }}%"></i></div>
+  <div class="meter" role="progressbar" aria-label="{{ s.name }} 진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.pct }}"><i style="width: {{ s.pct }}%"></i></div>
   <div class="srow small">
     <span>진도 {{ s.pct }}% · 남은 카드 {{ s.left }}장</span>
     {% if s.daily %}<span>시험일까지 하루 <b>{{ s.daily }}장</b>씩</span>{% endif %}
@@ -41,9 +41,9 @@
 {% endfor %}
 
 <h2>최근 14일 학습량</h2>
-<div class="hist">
+<div class="hist" role="list" aria-label="최근 14일 날짜별 학습 카드 수">
   {% for h in history %}
-  <div class="col" title="{{ h.label }}: {{ h.n }}장">
+  <div class="col" role="listitem" title="{{ h.label }}: {{ h.n }}장" aria-label="{{ h.label }}: {{ h.n }}장">
     <span class="n">{{ h.n if h.n else '' }}</span>
     <i style="height: {{ (h.n / peak * 100)|round }}%"></i>
     <span class="d">{{ h.label if loop.index0 % 2 == 1 else '' }}&nbsp;</span>
