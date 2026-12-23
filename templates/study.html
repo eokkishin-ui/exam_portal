@@ -56,12 +56,13 @@
 <div class="card empty">
   {% if filters.scope == 'hideKnown' %}<b>이 범위는 모두 외웠어요!</b><p>"외운 카드: 모두 포함"으로 바꾸면 다시 볼 수 있어요.</p>
   {% elif filters.scope == 'missOnly' %}<b>헷갈린 카드가 없어요.</b>
+  {% elif kinds|length == 1 %}<b>카드 파일이 아직 없어요.</b><p>data 폴더에 이 과목의 카드 파일을 올린 뒤 Reload 하세요.</p>
   {% else %}<b>조건에 맞는 카드가 없어요.</b>{% endif %}
 </div>
 {% else %}
 <div class="card">
   <div class="meta">
-    <span class="tag">{% if card.k in ('조문', '이론') %}{{ card.ch }}{% elif card.k == 'OX' %}{{ 'OX 점검' if filters.subject == 'gtelp' else '기출 변형 OX' }}{% else %}{{ card.k }}{% endif %}</span>
+    <span class="tag">{% if card.k in ('조문', '이론', '용어') %}{{ card.ch }}{% elif card.k == 'OX' %}{{ 'OX 점검' if filters.subject in ('gtelp', 'loss2') else '기출 변형 OX' }}{% else %}{{ card.k }}{% endif %}</span>
     <span>{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
       {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
   </div>
@@ -71,7 +72,7 @@
     <div class="no">{{ card.no }}{% if card.tag %} <span class="newtag">{{ card.tag }}</span>{% endif %}</div><div class="ttl">{{ card.t }}</div>
     {% if card.note %}<p class="cnote">{{ card.note }}</p>{% endif %}
   {% else %}
-    <div class="q">{{ card.q }}</div>
+    <div class="q">{{ card.q }}{% if card.tag %} <span class="newtag">{{ card.tag }}</span>{% endif %}</div>
     {% if card.hint and not show %}<p class="cnote">{{ card.hint }}</p>{% endif %}
   {% endif %}
 
@@ -86,6 +87,10 @@
     {% elif card.k == 'OX' %}
       <div class="verdict {{ 'good' if pick == card.ox else 'bad' }}">{{ '정답!' if pick == card.ox else '오답' }} · 정답은 {{ card.ox }}</div>
       {% if card.w %}<div class="big">{{ card.w }}</div>{% endif %}
+    {% elif card.k == '용어' %}
+      <div class="law">{% for t in card.tx %}<p>{{ t }}</p>{% endfor %}</div>
+      {% if card.p %}<ul class="pts extra">{% for p in card.p %}<li>{{ p }}</li>{% endfor %}</ul>{% endif %}
+      <span class="ref">{{ card.r }}</span>
     {% else %}
       <div class="big">{{ card.a }}</div><span class="ref">{{ card.r }}</span>
     {% endif %}

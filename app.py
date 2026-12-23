@@ -201,8 +201,10 @@ def home():
 
 
 def subject_doc_url(subject):
-    """과목의 정리본 주소. 정리본이 여러 개인 과목은 목록(자료실)으로 보내요."""
+    """과목의 정리본 주소. 정리본이 여러 개면 목록(자료실)으로 보내고, 없으면 None."""
     slugs = [slug for slug, _title, subj, _grp in db.DOCS if subj == subject]
+    if not slugs:
+        return None
     return url_for("doc_view", slug=slugs[0]) if len(slugs) == 1 else url_for("library.index")
 
 
@@ -329,7 +331,7 @@ def study():
     if grp:
         sql += " AND (c.grp IS NULL OR c.grp = ?)"; params.append(grp)
     if star:
-        sql += " AND (c.kind NOT IN ('조문', '이론') OR c.stars >= 3)"
+        sql += " AND (c.kind NOT IN ('조문', '이론', '용어') OR c.stars >= 3)"
     if scope == "hideKnown":
         sql += " AND (s.last_result IS NULL OR s.last_result != 'know')"
     elif scope == "missOnly":
@@ -343,7 +345,7 @@ def study():
         kinds = ["전체"] + [r[0] for r in conn.execute(
             "SELECT kind FROM cards WHERE subject = ? GROUP BY kind ORDER BY MIN(seq)", (subject,))]
         groups = [r[0] for r in conn.execute(
-            """SELECT grp FROM cards WHERE subject = ? AND kind IN ('조문', '이론') AND grp IS NOT NULL
+            """SELECT grp FROM cards WHERE subject = ? AND kind IN ('조문', '이론', '용어') AND grp IS NOT NULL
                GROUP BY grp ORDER BY MIN(seq)""", (subject,))]
         # 방금 본 카드의 순서 번호 (필터에서 빠졌더라도 찾을 수 있게 따로 조회)
         cur = conn.execute("SELECT seq FROM cards WHERE id = ?", (card_id,)).fetchone() if card_id else None
