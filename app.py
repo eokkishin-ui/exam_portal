@@ -7,6 +7,7 @@ Flask에서는 "어떤 주소(URL)로 들어오면 어떤 함수를 실행할지
   /                 → home()      : 홈 대시보드 (D-day, 진도, 오늘 학습량)
   /study            → study()     : 암기카드 공부 화면
   /mark  (POST)     → mark()      : '외웠음/헷갈림' 결과 저장
+  /search           → search()    : 카드·문제·자료 한꺼번에 찾기
   /settings         → settings()  : 시험 날짜 바꾸기
   /reset (POST)     → reset()     : 학습 기록 초기화
   /login, /logout   → 로그인 / 로그아웃
@@ -18,7 +19,7 @@ import json
 import math
 import random
 import re
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -47,6 +48,12 @@ ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
 def now_str():
     """지금 시각을 'YYYY-MM-DD HH:MM:SS' 글자로 (내 컴퓨터 시간 기준)."""
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+
+@app.context_processor
+def style_version():
+    """디자인 파일 주소 뒤에 붙일 번호. style.css를 고치면 번호가 바뀌어서 브라우저가 새 디자인을 바로 받아 와요."""
+    return {"style_v": int((db.BASE_DIR / "static" / "style.css").stat().st_mtime)}
 
 
 # ─────────────────────────────── 로그인 ───────────────────────────────
@@ -150,15 +157,83 @@ def home():
 
         # 가장 많이 헷갈린 카드 5장 (취약 카드)
         weak = conn.execute(
-            """SELECT c.data, s.miss_count FROM card_state s JOIN cards c ON c.id = s.card_id
+            """SELECT c.id, c.subject, c.data, s.miss_count FROM card_state s JOIN cards c ON c.id = s.card_id
                WHERE s.last_result='miss' ORDER BY s.miss_count DESC, s.updated_at DESC LIMIT 5"""
         ).fetchall()
-        weak = [dict(label=card_label(json.loads(w["data"])), miss=w["miss_count"]) for w in weak]
+        weak = [dict(label=card_label(json.loads(w["data"])), miss=w["miss_count"],
+                     url=card_url(w["subject"], w["id"])) for w in weak]
+
+        # 예상문제 카드에 보여 줄 합계 (전체, 푼 문제, 맞은 문제)
+        q = conn.execute(
+            """SELECT COUNT(*) AS total, COUNT(s.qid) AS solved, COALESCE(SUM(s.last_correct), 0) AS right_
+               FROM questions q LEFT JOIN quiz_state s ON s.qid = q.id""").fetchone()
+        quiz_sum = dict(total=q["total"], solved=q["solved"], wrong=q["solved"] - q["right_"],
+                        pct=round(q["solved"] / q["total"] * 100) if q["total"] else 0,
+                        rate=round(q["right_"] / q["solved"] * 100) if q["solved"] else None)
+
+        # 자료실 카드에 보여 줄 폴더별 파일 수
+        folders = conn.execute(
+            """SELECT f.name, COUNT(x.id) AS n FROM folders f LEFT JOIN files x ON x.folder_id = f.id
+               GROUP BY f.id ORDER BY n DESC, f.name""").fetchall()
+
+        recents = recent_items(conn)
 
     exam_view = [dict(name=e["name"], date=e["exam_date"],
                       dday=(date.fromisoformat(e["exam_date"]) - today).days) for e in exams]
-    return render_template("home.html", exams=exam_view, subjects=subjects,
-                           today_count=today_count, history=history, peak=peak, weak=weak)
+    # 암기카드가 있는 시험 중 가장 가까운 시험 (암기카드 칸의 D-day 표시용)
+    card_exams = {exam_code for _code, _name, exam_code, _file in db.SUBJECTS}
+    next_dday = min([(date.fromisoformat(e["exam_date"]) - today).days for e in exams
+                     if e["code"] in card_exams and e["exam_date"] >= today.isoformat()], default=None)
+
+    # 카드 전체 합계 = 과목별 숫자를 모두 더한 값
+    total, known = sum(s["total"] for s in subjects), sum(s["known"] for s in subjects)
+    card_sum = dict(total=total, known=known, pct=round(known / total * 100) if total else 0)
+
+    # 화면 위쪽 날짜는 서버가 어느 나라에 있든 한국 날짜로 보여 줘요 (한국 = UTC+9시간)
+    korea = datetime.now(timezone(timedelta(hours=9)))
+    today_label = f"{korea.month}월 {korea.day}일 {'월화수목금토일'[korea.weekday()]}요일"
+
+    return render_template("home.html", exams=exam_view, subjects=subjects, next_dday=next_dday,
+                           today_label=today_label, today_count=today_count, history=history, peak=peak,
+                           weak=weak, card_sum=card_sum, quiz_sum=quiz_sum, folders=folders,
+                           file_count=sum(f["n"] for f in folders), doc_count=len(db.DOCS), recents=recents)
+
+
+def recent_items(conn, limit=6):
+    """최근 공부한 카드, 푼 문제, 올린 파일을 시간순으로 섞어서 돌려줘요 (홈 화면용)."""
+    items = []
+    for r in conn.execute(
+            """SELECT c.id, c.subject, c.data, s.updated_at FROM card_state s JOIN cards c ON c.id = s.card_id
+               ORDER BY s.updated_at DESC LIMIT ?""", (limit,)):
+        items.append(dict(kind="카드", color="blue", title=card_label(json.loads(r["data"])),
+                          at=r["updated_at"], url=card_url(r["subject"], r["id"])))
+    for r in conn.execute(
+            """SELECT q.id, q.subject, q.data, s.updated_at FROM quiz_state s JOIN questions q ON q.id = s.qid
+               ORDER BY s.updated_at DESC LIMIT ?""", (limit,)):
+        items.append(dict(kind="문제", color="orange", title=json.loads(r["data"])["question"],
+                          at=r["updated_at"], url=url_for("quiz.solve", subject=r["subject"], qid=r["id"])))
+    for r in conn.execute("SELECT id, name, uploaded_at FROM files ORDER BY uploaded_at DESC LIMIT ?", (limit,)):
+        items.append(dict(kind="자료", color="green", title=r["name"],
+                          at=r["uploaded_at"], url=url_for("library.view", file_id=r["id"])))
+    items.sort(key=lambda i: i["at"], reverse=True)
+    for i in items:
+        i["when"] = when_label(i["at"])
+    return items[:limit]
+
+
+def when_label(at):
+    """'2026-12-23 10:00:00' 같은 시각을 '10분 전', '어제' 처럼 읽기 쉽게 바꿔요."""
+    now, then = datetime.now(), datetime.strptime(at, "%Y-%m-%d %H:%M:%S")
+    minutes, days = int((now - then).total_seconds() // 60), (now.date() - then.date()).days
+    if minutes < 1:
+        return "방금"
+    if minutes < 60:
+        return f"{minutes}분 전"
+    if days == 0:
+        return f"{minutes // 60}시간 전"
+    if days == 1:
+        return "어제"
+    return f"{days}일 전" if days < 7 else f"{then.month}/{then.day}"
 
 
 def card_label(c):
@@ -166,6 +241,56 @@ def card_label(c):
     if c["k"] in ("조문", "이론"):
         return f'{c["no"]} {c["t"]}'
     return c["q"]
+
+
+def card_url(subject, card_id):
+    """카드 한 장을 앞면부터 바로 여는 주소."""
+    return url_for("study", subject=subject, id=card_id, stay=1)
+
+
+# ─────────────────────────────── 검색 ───────────────────────────────
+SEARCH_LIMIT = 20   # 종류마다 화면에 보여 줄 최대 개수
+
+
+@app.route("/search")
+def search():
+    """검색어의 낱말이 모두 들어 있는 카드, 문제, 자료를 찾아요."""
+    q = request.args.get("q", "").strip()[:100]
+    words = q.lower().split()
+
+    def hit(*texts):
+        joined = " ".join(t for t in texts if t).lower()
+        return all(w in joined for w in words)
+
+    cards, questions, docs = [], [], []
+    if words:
+        with db.get_conn() as conn:
+            for r in conn.execute("SELECT id, subject, data FROM cards ORDER BY subject, seq"):
+                c = json.loads(r["data"])
+                if hit(card_label(c), c.get("ch"), c.get("a"), c.get("w"), *c.get("p", []), *c.get("tx", [])):
+                    cards.append(dict(title=card_label(c), sub=f'{SUBJECT_NAMES[r["subject"]]} · {c["k"]}',
+                                      url=card_url(r["subject"], r["id"])))
+            for r in conn.execute("SELECT id, subject, data FROM questions ORDER BY subject, seq"):
+                c = json.loads(r["data"])
+                if hit(c["question"], c.get("box"), c.get("topic"), *c["choices"]):
+                    questions.append(dict(title=c["question"], sub=f'{quiz.SUBJECTS[r["subject"]]} · {c["topic"]}',
+                                          url=url_for("quiz.solve", subject=r["subject"], qid=r["id"])))
+            for r in conn.execute("SELECT id, name FROM folders ORDER BY name"):
+                if hit(r["name"]):
+                    docs.append(dict(title=r["name"], sub="폴더", url=url_for("library.folder", folder_id=r["id"])))
+            for r in conn.execute("""SELECT x.id, x.name, f.name AS folder FROM files x
+                                     JOIN folders f ON f.id = x.folder_id ORDER BY x.name"""):
+                if hit(r["name"]):
+                    docs.append(dict(title=r["name"], sub=r["folder"], url=url_for("library.view", file_id=r["id"])))
+        for slug, title, _subj, _grp in db.DOCS:
+            if hit(title):
+                docs.append(dict(title=title, sub="기본 정리본", url=url_for("doc_view", slug=slug)))
+
+    groups = [dict(name="암기카드", kind="카드", color="blue", rows=cards),
+              dict(name="예상문제", kind="문제", color="orange", rows=questions),
+              dict(name="자료실", kind="자료", color="green", rows=docs)]
+    return render_template("search.html", q=q, groups=groups, limit=SEARCH_LIMIT,
+                           total=sum(len(g["rows"]) for g in groups))
 
 
 # ─────────────────────────────── 암기카드 ───────────────────────────────
@@ -182,6 +307,7 @@ def study():
     card_id = request.args.get("id")          # 지금 보고 있는 카드 (정답 보기 때 사용)
     show = request.args.get("show") == "1"    # 정답을 펼쳤는지
     pick = request.args.get("pick")           # OX에서 고른 답
+    stay = request.args.get("stay") == "1"    # 다음 카드로 넘기지 않고 id 카드를 그대로 열기 (홈·검색에서 올 때)
     order = request.args.get("order", "seq")   # 'shuffle'(섞기) 또는 'seq'(순서대로)
     nav = request.args.get("nav", "next")          # 순서대로 볼 때 'next'(다음) / 'prev'(이전)
     if order not in ORDERS:
@@ -220,8 +346,8 @@ def study():
     position = 0
     if rows:
         same = [r for r in rows if r["id"] == card_id]
-        if card_id and (show or pick) and same:
-            # 정답 보기 중이면 같은 카드
+        if card_id and (show or pick or stay) and same:
+            # 정답 보기 중이거나 카드를 콕 집어 열었으면 같은 카드
             row = same[0]
         elif order == "seq":
             # 순서대로: 방금 본 카드의 다음(또는 이전) 카드. 끝에 닿으면 처음(또는 끝)으로 돌아가요.

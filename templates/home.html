@@ -1,62 +1,124 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {# extends: base.html 의 뼈대를 그대로 쓰고, content 부분만 채워요 #}
+{% block width %}wide{% endblock %}
 {% block content %}
-<h1>오늘의 시험준비</h1>
-
-<section class="ddays">
-  {% for e in exams %}
-  <div class="dday">
-    <div class="dname">{{ e.name }}</div>
-    <div class="dnum">{% if e.dday > 0 %}D-{{ e.dday }}{% elif e.dday == 0 %}D-DAY{% else %}종료{% endif %}</div>
-    <div class="ddate">{{ e.date }}</div>
-  </div>
-  {% endfor %}
-  <div class="dday today">
-    <div class="dname">오늘 본 카드</div>
-    <div class="dnum">{{ today_count }}<small>장</small></div>
-    <div class="ddate"><a href="{{ url_for('study', scope='hideKnown') }}">이어서 공부하기 →</a></div>
-  </div>
+<section class="hello">
+  <p class="note">{{ today_label }}</p>
+  <h1>오늘은 무엇을 공부할까요?</h1>
+  <form class="searchbar" action="{{ url_for('search') }}" role="search">
+    {{ icon('search') }}
+    <input type="search" name="q" aria-label="포털 검색" placeholder="조문, 문제, 자료 이름으로 검색" maxlength="100" required>
+    <button class="btn">검색</button>
+  </form>
 </section>
-{% if exams|selectattr('date','equalto','2027-04-01')|list %}
-<p class="note">시험일이 임시 날짜(2027-04-01)로 되어 있어요. 정확한 날짜가 나오면 <a href="{{ url_for('settings') }}">설정</a>에서 바꿔 주세요.</p>
-{% endif %}
 
-<h2>과목별 진도</h2>
-{% for s in subjects %}
-<div class="subject">
-  <div class="srow">
-    <b>{{ s.name }}</b>
-    <span>{{ s.known }} / {{ s.total }}장 외움 · 헷갈림 {{ s.missed }}장</span>
+{# ── 큰 카드 3개 ── #}
+<section class="areas" aria-label="바로 가기">
+  <a class="area blue" href="{{ url_for('study', scope='hideKnown') }}">
+    <div class="atop"><span class="aicon">{{ icon('cards', 24) }}</span>
+      {% if next_dday is not none %}<span class="badge">{{ 'D-%d'|format(next_dday) if next_dday else 'D-DAY' }}</span>{% endif %}</div>
+    <div><h2>암기카드</h2><p>안 외운 카드부터 이어서 공부해요</p></div>
+    <div class="afoot">
+      <div class="srow"><span>외운 카드 {{ card_sum.known }} / {{ card_sum.total }}장</span><span class="note">진도 {{ card_sum.pct }}%</span></div>
+      <div class="meter"><i style="width: {{ card_sum.pct }}%"></i></div>
+      <p>오늘 본 카드 {{ today_count }}장</p>
+    </div>
+  </a>
+  <a class="area orange" href="{{ url_for('quiz.index') }}">
+    <div class="atop"><span class="aicon">{{ icon('quiz', 24) }}</span>
+      {% if quiz_sum.rate is not none %}<span class="badge">정답률 {{ quiz_sum.rate }}%</span>{% endif %}</div>
+    <div><h2>예상문제</h2><p>먼저 풀고, 채점하고, 해설까지 확인해요</p></div>
+    <div class="afoot">
+      <div class="srow"><span>푼 문제 {{ quiz_sum.solved }} / {{ quiz_sum.total }}개</span><span class="note">진도 {{ quiz_sum.pct }}%</span></div>
+      <div class="meter"><i style="width: {{ quiz_sum.pct }}%"></i></div>
+      <p>다시 풀 틀린 문제 {{ quiz_sum.wrong }}개</p>
+    </div>
+  </a>
+  <a class="area green" href="{{ url_for('library.index') }}">
+    <div class="atop"><span class="aicon">{{ icon('book', 24) }}</span><span class="badge">자료 {{ file_count + doc_count }}개</span></div>
+    <div><h2>자료실</h2><p>정리본을 읽고, 내 파일을 올려 두어요</p></div>
+    <div class="afoot">
+      <div class="srow"><span>내 폴더 {{ folders|length }}개</span><span class="note">올린 파일 {{ file_count }}개</span></div>
+      <div class="minis"><span>기본 정리본 {{ doc_count }}</span>{% for f in folders[:3] %}<span>{{ f.name }} {{ f.n }}</span>{% endfor %}</div>
+    </div>
+  </a>
+</section>
+
+<div class="cols">
+  <div class="maincol">
+    <section class="panel">
+      <h2>과목별 진도</h2>
+      {% for s in subjects %}
+      <div class="subj">
+        <div class="srow">
+          <b>{{ s.name }}</b>
+          <span class="note">{{ s.known }} / {{ s.total }}장 외움 · 헷갈림 {{ s.missed }}장</span>
+        </div>
+        <div class="meter" role="progressbar" aria-label="{{ s.name }} 진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.pct }}"><i style="width: {{ s.pct }}%"></i></div>
+        <div class="srow small">
+          <span>진도 {{ s.pct }}% · 남은 카드 {{ s.left }}장</span>
+          {% if s.daily %}<span>시험일까지 하루 <b>{{ s.daily }}장</b>씩</span>{% endif %}
+        </div>
+        <div class="links">
+          <a class="btn soft" href="{{ url_for('study', subject=s.code, scope='hideKnown') }}">안 외운 카드 공부</a>
+          <a class="btn ghost" href="{{ url_for('study', subject=s.code, scope='missOnly') }}">헷갈린 카드 복습</a>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <h2>최근 공부한 항목</h2>
+      {% if recents %}
+      <ul class="rows">
+        {% for r in recents %}
+        <li><a href="{{ r.url }}"><span class="kind {{ r.color }}">{{ r.kind }}</span><span class="rt">{{ r.title }}</span><span class="note">{{ r.when }}</span></a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="note">아직 기록이 없어요. 카드를 외우거나 문제를 풀면 여기에 모여요.</p>
+      {% endif %}
+    </section>
   </div>
-  <div class="meter" role="progressbar" aria-label="{{ s.name }} 진도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ s.pct }}"><i style="width: {{ s.pct }}%"></i></div>
-  <div class="srow small">
-    <span>진도 {{ s.pct }}% · 남은 카드 {{ s.left }}장</span>
-    {% if s.daily %}<span>시험일까지 하루 <b>{{ s.daily }}장</b>씩</span>{% endif %}
-  </div>
-  <div class="links">
-    <a class="btn" href="{{ url_for('study', subject=s.code, scope='hideKnown') }}">안 외운 카드 공부</a>
-    <a class="btn ghost" href="{{ url_for('study', subject=s.code, scope='missOnly') }}">헷갈린 카드 복습</a>
-  </div>
+
+  <aside class="sidecol">
+    <section class="panel">
+      <h2>다가오는 시험</h2>
+      <ul class="examlist">
+        {% for e in exams %}
+        <li><span class="dnum">{% if e.dday > 0 %}D-{{ e.dday }}{% elif e.dday == 0 %}D-DAY{% else %}종료{% endif %}</span>
+          <span>{{ e.name }}<br><span class="note">{{ e.date }}</span></span></li>
+        {% endfor %}
+      </ul>
+      {% if exams|selectattr('date','equalto','2027-04-01')|list %}
+      <p class="note">시험일이 임시 날짜(2027-04-01)로 되어 있어요. 정확한 날짜가 나오면 <a href="{{ url_for('settings') }}">설정</a>에서 바꿔 주세요.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>자주 헷갈리는 카드</h2>
+      {% if weak %}
+      <ul class="weak">
+        {% for w in weak %}<li><a href="{{ w.url }}"><span class="wt">{{ w.label }}</span><span class="miss">{{ w.miss }}회</span></a></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="note">아직 기록이 없어요. 암기카드에서 "헷갈림"을 누른 카드가 여기에 모여요.</p>
+      {% endif %}
+    </section>
+
+    <section class="panel">
+      <h2>최근 14일 학습량</h2>
+      <div class="hist" role="list" aria-label="최근 14일 날짜별 학습 카드 수">
+        {% for h in history %}
+        <div class="col" role="listitem" title="{{ h.label }}: {{ h.n }}장" aria-label="{{ h.label }}: {{ h.n }}장">
+          <span class="n">{{ h.n if h.n else '' }}</span>
+          <i style="height: {{ (h.n / peak * 100)|round }}%"></i>
+          <span class="d">{{ h.label if loop.index0 % 3 == 1 else '' }}&nbsp;</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
 </div>
-{% endfor %}
-
-<h2>최근 14일 학습량</h2>
-<div class="hist" role="list" aria-label="최근 14일 날짜별 학습 카드 수">
-  {% for h in history %}
-  <div class="col" role="listitem" title="{{ h.label }}: {{ h.n }}장" aria-label="{{ h.label }}: {{ h.n }}장">
-    <span class="n">{{ h.n if h.n else '' }}</span>
-    <i style="height: {{ (h.n / peak * 100)|round }}%"></i>
-    <span class="d">{{ h.label if loop.index0 % 2 == 1 else '' }}&nbsp;</span>
-  </div>
-  {% endfor %}
-</div>
-
-<h2>자주 헷갈리는 카드</h2>
-{% if weak %}
-<ol class="weak">
-  {% for w in weak %}<li>{{ w.label }} <span class="miss">헷갈림 {{ w.miss }}회</span></li>{% endfor %}
-</ol>
-{% else %}
-<p class="note">아직 기록이 없어요. 암기카드에서 "헷갈림"을 누른 카드가 여기에 모여요.</p>
-{% endif %}
 {% endblock %}

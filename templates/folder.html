@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon %}
 {% block title %}{{ folder.name }} · 자료실{% endblock %}
 {% block content %}
 <p class="note"><a href="{{ url_for('library.index') }}">← 자료실</a></p>
-<h1>📁 {{ folder.name }}</h1>
+<h1 class="withicon"><span class="aicon green">{{ icon('folder', 22) }}</span>{{ folder.name }}</h1>
 
 {# enctype="multipart/form-data" 가 있어야 파일을 보낼 수 있어요 #}
 <form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('library.upload', folder_id=folder.id) }}">

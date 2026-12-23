@@ -56,8 +56,9 @@ def index():
     return render_template("quiz_index.html", stats=stats)
 
 
-def pick_question(subject, filters, current=None):
-    """조건에 맞는 문제 중 다음 문제를 골라요. (위치, 전체 수, 문제) 를 돌려줘요."""
+def pick_question(subject, filters, current=None, wanted=None):
+    """조건에 맞는 문제 중 다음 문제를 골라요. (위치, 전체 수, 문제) 를 돌려줘요.
+    wanted(문제 번호)를 주면 그 문제를 바로 골라요 (홈·검색에서 올 때)."""
     sql = """SELECT q.*, s.last_correct FROM questions q
              LEFT JOIN quiz_state s ON s.qid = q.id WHERE q.subject = ?"""
     params = [subject]
@@ -73,7 +74,10 @@ def pick_question(subject, filters, current=None):
         cur = conn.execute("SELECT seq FROM questions WHERE id = ?", (current,)).fetchone() if current else None
     if not rows:
         return 0, 0, None
-    if filters["order"] == "shuffle":
+    chosen = [r for r in rows if r["id"] == wanted]
+    if chosen:
+        row = chosen[0]
+    elif filters["order"] == "shuffle":
         pool = [r for r in rows if r["id"] != current] or rows
         row = random.choice(pool)
     elif cur is None:
@@ -88,7 +92,8 @@ def pick_question(subject, filters, current=None):
 def solve(subject):
     check_subject(subject)
     filters = read_filters()
-    position, count, row = pick_question(subject, filters, request.args.get("after"))
+    position, count, row = pick_question(subject, filters, request.args.get("after"),
+                                         request.args.get("qid"))
     q = json.loads(row["data"]) if row else None
     with db.get_conn() as conn:
         topics = [r[0] for r in conn.execute(
