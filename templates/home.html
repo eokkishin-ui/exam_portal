@@ -63,7 +63,7 @@
         <div class="links">
           <a class="btn soft" href="{{ url_for('study', subject=s.code, scope='hideKnown') }}">안 외운 카드 공부</a>
           <a class="btn ghost" href="{{ url_for('study', subject=s.code, scope='missOnly') }}">헷갈린 카드 복습</a>
-          <a class="btn ghost" href="{{ s.doc_url }}">정리본 읽기</a>
+          {% if s.doc_url %}<a class="btn ghost" href="{{ s.doc_url }}">정리본 읽기</a>{% endif %}
         </div>
       </div>
       {% endfor %}
@@ -92,8 +92,8 @@
           <span>{{ e.name }}<br><span class="note">{{ e.date }}</span></span></li>
         {% endfor %}
       </ul>
-      {% if exams|selectattr('date','equalto','2027-04-01')|list %}
-      <p class="note">시험일이 임시 날짜(2027-04-01)로 되어 있어요. 정확한 날짜가 나오면 <a href="{{ url_for('settings') }}">설정</a>에서 바꿔 주세요.</p>
+      {% if exams|selectattr('date','in',['2027-04-01','2027-08-28'])|list %}
+      <p class="note">시험일이 임시 날짜(1차 등 2027-04-01, 손해평가사 2차 2027-08-28)로 되어 있어요. 정확한 날짜가 나오면 <a href="{{ url_for('settings') }}">설정</a>에서 바꿔 주세요.</p>
       {% endif %}
     </section>
 

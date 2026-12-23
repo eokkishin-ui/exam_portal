@@ -30,6 +30,7 @@ SUBJECTS = [
     ("sangbeop", "상법 보험편", "loss_adjuster", "sangbeop_cards.json"),
     ("nongup", "농어업재해보험법령", "loss_adjuster", "nongup_cards.json"),
     ("nonghak", "재배학 및 원예작물학", "loss_adjuster", "nonghak_cards.json"),
+    ("loss2", "손해평가사 2차 용어", "loss_adjuster_2", "loss2_cards.json"),   # 카드 파일은 GitHub에 없어요 (README 참고)
     ("gtelp", "G-TELP 문법", "gtelp", "gtelp_cards.json"),
 ]
 
@@ -55,6 +56,7 @@ DOCS = [
 # 처음 실행할 때 넣을 시험 정보. 날짜는 설정 화면에서 바꿀 수 있어요.
 DEFAULT_EXAMS = [
     ("loss_adjuster", "손해평가사 1차", "2027-04-01"),
+    ("loss_adjuster_2", "손해평가사 2차", "2027-08-28"),   # 임시 날짜: 공고가 나오면 설정 화면에서 바꾸세요
     ("consultant", "경영지도사 2차 (마케팅)", "2027-04-01"),
     ("gtelp", "G-TELP Level 2", "2027-04-01"),
 ]
