@@ -1,0 +1,730 @@
+[
+ {
+  "id": "gt-001",
+  "topic": "시제",
+  "question": "Mia cannot come to the phone because she is out in the yard. She ____ her dog right now.",
+  "choices": [
+   "was bathing",
+   "bathes",
+   "had been bathing",
+   "is bathing"
+  ],
+  "answer": 4,
+  "explanation": "right now는 지금 진행 중인 일을 나타내므로 현재진행이 정답이다.",
+  "ref": "1-2 현재진행 (am/is/are + -ing)"
+ },
+ {
+  "id": "gt-002",
+  "topic": "시제",
+  "question": "The city library is closed to visitors this month. At the moment, workers ____ the old reading room.",
+  "choices": [
+   "renovated",
+   "will renovate",
+   "are renovating",
+   "had been renovating"
+  ],
+  "answer": 3,
+  "explanation": "at the moment가 신호어이다. 지금 하고 있는 공사이므로 현재진행을 쓴다.",
+  "ref": "1-2 현재진행 (am/is/are + -ing)"
+ },
+ {
+  "id": "gt-003",
+  "topic": "시제",
+  "question": "Ben did not hear the doorbell last night. He ____ to loud music when the delivery man arrived.",
+  "choices": [
+   "was listening",
+   "is listening",
+   "has been listening",
+   "will be listening"
+  ],
+  "answer": 1,
+  "explanation": "when + 과거동사(arrived) 시점에 한창 하고 있던 일이므로 과거진행이다.",
+  "ref": "1-3 과거진행 (was/were + -ing)"
+ },
+ {
+  "id": "gt-004",
+  "topic": "시제",
+  "question": "Yesterday, a small bird flew into our classroom while Ms. Park ____ the homework.",
+  "choices": [
+   "explains",
+   "was explaining",
+   "is explaining",
+   "will be explaining"
+  ],
+  "answer": 2,
+  "explanation": "새가 날아든 과거 시점에 진행 중이던 일이다. while절에 과거진행을 쓴다.",
+  "ref": "1-3 과거진행 (was/were + -ing)"
+ },
+ {
+  "id": "gt-005",
+  "topic": "시제",
+  "question": "Please do not call me at nine tomorrow morning. I ____ an important client at that time.",
+  "choices": [
+   "met",
+   "will be meeting",
+   "was meeting",
+   "have been meeting"
+  ],
+  "answer": 2,
+  "explanation": "at nine tomorrow는 미래의 한 시점이다. 그때 진행 중일 일이므로 미래진행이다.",
+  "ref": "1-4 미래진행 (will be + -ing)"
+ },
+ {
+  "id": "gt-006",
+  "topic": "시제",
+  "question": "You will easily find Jake at the airport. When your plane lands tonight, he ____ a yellow sign near the exit.",
+  "choices": [
+   "had been holding",
+   "has been holding",
+   "was holding",
+   "will be holding"
+  ],
+  "answer": 4,
+  "explanation": "when + 현재시제(lands)와 tonight은 미래를 나타낸다. 그 시점에 진행 중일 일이므로 미래진행이다.",
+  "ref": "1-4 미래진행 (will be + -ing)"
+ },
+ {
+  "id": "gt-007",
+  "topic": "시제",
+  "question": "Mr. Diaz knows every student by name. He ____ at this school since it opened in 2008.",
+  "choices": [
+   "has been teaching",
+   "is teaching",
+   "will be teaching",
+   "taught"
+  ],
+  "answer": 1,
+  "explanation": "since + 과거 시점은 그때부터 지금까지 계속됨을 뜻하므로 현재완료진행이다.",
+  "ref": "1-5 현재완료진행 (have/has been + -ing)"
+ },
+ {
+  "id": "gt-008",
+  "topic": "시제",
+  "question": "Hana is getting tired. She ____ in line for the concert for three hours now.",
+  "choices": [
+   "had been standing",
+   "stands",
+   "has been standing",
+   "was standing"
+  ],
+  "answer": 3,
+  "explanation": "for three hours now는 지금까지 이어진 기간이므로 현재완료진행이다.",
+  "ref": "1-5 현재완료진행 (have/has been + -ing)"
+ },
+ {
+  "id": "gt-009",
+  "topic": "시제",
+  "question": "The runners were exhausted. They ____ for almost four hours before they finally reached the finish line.",
+  "choices": [
+   "will have been running",
+   "had been running",
+   "are running",
+   "have been running"
+  ],
+  "answer": 2,
+  "explanation": "for + 기간과 before + 과거동사(reached)가 있다. 과거 시점까지 계속된 일이므로 과거완료진행이다.",
+  "ref": "1-6 과거완료진행 (had been + -ing)"
+ },
+ {
+  "id": "gt-010",
+  "topic": "시제",
+  "question": "Nora ____ for her lost ring for two days when her son found it under the sofa.",
+  "choices": [
+   "is searching",
+   "has been searching",
+   "will be searching",
+   "had been searching"
+  ],
+  "answer": 4,
+  "explanation": "when + 과거동사(found) 시점까지 이틀 동안 계속된 일이므로 과거완료진행이다.",
+  "ref": "1-6 과거완료진행 (had been + -ing)"
+ },
+ {
+  "id": "gt-011",
+  "topic": "시제",
+  "question": "By the time Ms. Lee retires next spring, she ____ for the company for thirty years.",
+  "choices": [
+   "has been working",
+   "is working",
+   "will have been working",
+   "had been working"
+  ],
+  "answer": 3,
+  "explanation": "by the time + 현재시제(미래의 뜻)와 for + 기간이 함께 있으므로 미래완료진행이다.",
+  "ref": "1-7 미래완료진행 (will have been + -ing)"
+ },
+ {
+  "id": "gt-012",
+  "topic": "시제",
+  "question": "Our flight is very long. By midnight tonight, we ____ for fifteen hours.",
+  "choices": [
+   "will have been traveling",
+   "travel",
+   "were traveling",
+   "had been traveling"
+  ],
+  "answer": 1,
+  "explanation": "by + 미래 시점과 for + 기간이 함께 있으므로 미래완료진행이다.",
+  "ref": "1-7 미래완료진행 (will have been + -ing)"
+ },
+ {
+  "id": "gt-013",
+  "topic": "가정법",
+  "question": "Leo works until late every day. If he had more free time, he ____ a cooking class.",
+  "choices": [
+   "would take",
+   "takes",
+   "would have taken",
+   "will take"
+  ],
+  "answer": 1,
+  "explanation": "if절의 had는 일반동사 과거이다. 가정법 과거이므로 주절은 would + 동사원형이다.",
+  "ref": "2-1 가정법 과거 (현재 사실의 반대)"
+ },
+ {
+  "id": "gt-014",
+  "topic": "가정법",
+  "question": "My apartment does not allow pets. If I lived in a house, I ____ a big dog.",
+  "choices": [
+   "had adopted",
+   "would adopt",
+   "will adopt",
+   "would have adopted"
+  ],
+  "answer": 2,
+  "explanation": "if절이 과거동사 lived이므로 가정법 과거, 주절은 would + 동사원형이다.",
+  "ref": "2-1 가정법 과거 (현재 사실의 반대)"
+ },
+ {
+  "id": "gt-015",
+  "topic": "가정법",
+  "question": "This phone costs too much. If it ____ cheaper, more students would buy it.",
+  "choices": [
+   "had been",
+   "is",
+   "were",
+   "will be"
+  ],
+  "answer": 3,
+  "explanation": "주절이 would + 동사원형(would buy)이므로 가정법 과거이다. if절에는 과거동사 were를 쓴다.",
+  "ref": "2-1 가정법 과거 (현재 사실의 반대)"
+ },
+ {
+  "id": "gt-016",
+  "topic": "가정법",
+  "question": "I am not good at math. If I were as smart as my sister, I ____ engineering.",
+  "choices": [
+   "would have studied",
+   "studied",
+   "will study",
+   "would study"
+  ],
+  "answer": 4,
+  "explanation": "If I were는 현재 사실의 반대를 가정한다. 주절은 would + 동사원형이다.",
+  "ref": "2-1 가정법 과거 (현재 사실의 반대)"
+ },
+ {
+  "id": "gt-017",
+  "topic": "가정법",
+  "question": "Losing our manager is hard to imagine. If she were to leave the company, we ____ a serious problem.",
+  "choices": [
+   "would face",
+   "had faced",
+   "faced",
+   "would have faced"
+  ],
+  "answer": 1,
+  "explanation": "if절에 were to + 동사원형이 있으므로 주절은 would + 동사원형이다.",
+  "ref": "2-1 가정법 과거 (현재 사실의 반대)"
+ },
+ {
+  "id": "gt-018",
+  "topic": "가정법",
+  "question": "Dana missed the last train. If she had left the office ten minutes earlier, she ____ it.",
+  "choices": [
+   "will catch",
+   "had caught",
+   "would catch",
+   "would have caught"
+  ],
+  "answer": 4,
+  "explanation": "if절이 had p.p.(had left)이고 과거 사실의 반대이므로 주절은 would have p.p.이다.",
+  "ref": "2-2 가정법 과거완료 (과거 사실의 반대)"
+ },
+ {
+  "id": "gt-019",
+  "topic": "가정법",
+  "question": "The team lost the final match. If the goalkeeper had not been injured, they ____ the trophy.",
+  "choices": [
+   "might win",
+   "might have won",
+   "had won",
+   "will win"
+  ],
+  "answer": 2,
+  "explanation": "if절이 had p.p.이므로 가정법 과거완료이다. might have p.p.를 쓴다.",
+  "ref": "2-2 가정법 과거완료 (과거 사실의 반대)"
+ },
+ {
+  "id": "gt-020",
+  "topic": "가정법",
+  "question": "The cake was too salty. If Paul ____ the recipe carefully, he would have used sugar instead of salt.",
+  "choices": [
+   "has read",
+   "reads",
+   "had read",
+   "would read"
+  ],
+  "answer": 3,
+  "explanation": "주절이 would have p.p.(would have used)이므로 if절은 had p.p.이다.",
+  "ref": "2-2 가정법 과거완료 (과거 사실의 반대)"
+ },
+ {
+  "id": "gt-021",
+  "topic": "가정법",
+  "question": "We got wet on our way home yesterday. If I had checked the weather forecast, I ____ an umbrella.",
+  "choices": [
+   "brought",
+   "would bring",
+   "will bring",
+   "would have brought"
+  ],
+  "answer": 4,
+  "explanation": "어제 일의 반대를 가정하며 if절이 had p.p.이므로 주절은 would have p.p.이다.",
+  "ref": "2-2 가정법 과거완료 (과거 사실의 반대)"
+ },
+ {
+  "id": "gt-022",
+  "topic": "가정법",
+  "question": "I did not know that you were in the hospital last week. Had I known, I ____ you.",
+  "choices": [
+   "would have visited",
+   "would visit",
+   "had visited",
+   "will visit"
+  ],
+  "answer": 1,
+  "explanation": "Had I known은 If I had known에서 if가 생략된 도치이다. 주절은 would have p.p.이다.",
+  "ref": "2-4 if가 생략된 도치 가정법"
+ },
+ {
+  "id": "gt-023",
+  "topic": "가정법",
+  "question": "The old bridge collapsed in the storm. Had the city repaired it in time, the accident ____.",
+  "choices": [
+   "had not happened",
+   "would not have happened",
+   "will not happen",
+   "would not happen"
+  ],
+  "answer": 2,
+  "explanation": "Had + 주어 + p.p.는 if가 생략된 가정법 과거완료이다. 주절은 would have p.p.이다.",
+  "ref": "2-4 if가 생략된 도치 가정법"
+ },
+ {
+  "id": "gt-024",
+  "topic": "가정법",
+  "question": "Eric quit medical school years ago. If he had finished his studies back then, he ____ a doctor now.",
+  "choices": [
+   "will be",
+   "is",
+   "would be",
+   "had been"
+  ],
+  "answer": 3,
+  "explanation": "if절은 과거(had finished), 주절은 now로 현재를 말한다. 혼합 가정법이므로 would + 동사원형이다.",
+  "ref": "2-3 혼합 가정법"
+ },
+ {
+  "id": "gt-025",
+  "topic": "당위성(should 생략)",
+  "question": "Mr. Han has a bad back. His doctor recommended that he ____ every morning.",
+  "choices": [
+   "stretches",
+   "stretched",
+   "will stretch",
+   "stretch"
+  ],
+  "answer": 4,
+  "explanation": "recommend + that절에서는 should가 생략되고 동사원형이 온다. 주어가 he여도 -es를 붙이지 않는다.",
+  "ref": "3-1 당위성 동사 + that + 동사원형"
+ },
+ {
+  "id": "gt-026",
+  "topic": "당위성(should 생략)",
+  "question": "The guests complained about the noise. They demanded that the music ____ off at once.",
+  "choices": [
+   "be turned",
+   "is turned",
+   "will be turned",
+   "was turned"
+  ],
+  "answer": 1,
+  "explanation": "demand + that절에서는 동사원형을 쓴다. 수동태이므로 be turned이다.",
+  "ref": "3-1 당위성 동사 + that + 동사원형"
+ },
+ {
+  "id": "gt-027",
+  "topic": "당위성(should 생략)",
+  "question": "The laboratory stores dangerous chemicals. It is essential that every worker ____ safety gloves.",
+  "choices": [
+   "wore",
+   "is wearing",
+   "wear",
+   "wears"
+  ],
+  "answer": 3,
+  "explanation": "It is essential that 뒤에는 should가 생략된 동사원형이 온다.",
+  "ref": "3-2 이성적 판단 형용사 + that + 동사원형"
+ },
+ {
+  "id": "gt-028",
+  "topic": "당위성(should 생략)",
+  "question": "Seats for the workshop are limited. It is best that each applicant ____ the form before Friday.",
+  "choices": [
+   "submitted",
+   "submit",
+   "will submit",
+   "submits"
+  ],
+  "answer": 2,
+  "explanation": "best는 이성적 판단의 형용사이므로 that절에 동사원형을 쓴다.",
+  "ref": "3-2 이성적 판단 형용사 + that + 동사원형"
+ },
+ {
+  "id": "gt-029",
+  "topic": "조동사",
+  "question": "Camels are well suited to the desert. They ____ survive for many days without drinking water.",
+  "choices": [
+   "should",
+   "would",
+   "must",
+   "can"
+  ],
+  "answer": 4,
+  "explanation": "낙타가 가진 능력을 말하는 일반적 사실이므로 can이 맞다.",
+  "ref": "4-1 can / could, may / might"
+ },
+ {
+  "id": "gt-030",
+  "topic": "조동사",
+  "question": "I am not sure about tonight's weather, so take an umbrella with you. It ____ rain later.",
+  "choices": [
+   "should",
+   "might",
+   "must",
+   "would"
+  ],
+  "answer": 2,
+  "explanation": "not sure에서 확신이 없음을 알 수 있다. 약한 추측 might가 맞다.",
+  "ref": "4-1 can / could, may / might"
+ },
+ {
+  "id": "gt-031",
+  "topic": "조동사",
+  "question": "By law, all drivers ____ wear a seat belt. Those who do not will be fined.",
+  "choices": [
+   "would",
+   "could",
+   "must",
+   "might"
+  ],
+  "answer": 3,
+  "explanation": "by law와 fined에서 꼭 지켜야 하는 의무임을 알 수 있다. must가 맞다.",
+  "ref": "4-2 must / should, will / would"
+ },
+ {
+  "id": "gt-032",
+  "topic": "조동사",
+  "question": "Sofia never breaks her word. Yesterday, she promised that she ____ help me move next Saturday.",
+  "choices": [
+   "would",
+   "can",
+   "must",
+   "should"
+  ],
+  "answer": 1,
+  "explanation": "과거의 약속(promised)에서 앞으로의 의지를 말하므로 will의 과거형 would가 맞다.",
+  "ref": "4-2 must / should, will / would"
+ },
+ {
+  "id": "gt-033",
+  "topic": "준동사",
+  "question": "Kevin is trying to lose weight, so he avoids ____ late at night.",
+  "choices": [
+   "eating",
+   "to eat",
+   "to have eaten",
+   "having eaten"
+  ],
+  "answer": 1,
+  "explanation": "avoid는 동명사를 목적어로 쓴다.",
+  "ref": "5-1 동명사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-034",
+  "topic": "준동사",
+  "question": "Our neighbors are considering ____ to the countryside after their children graduate.",
+  "choices": [
+   "having moved",
+   "to be moving",
+   "moving",
+   "to move"
+  ],
+  "answer": 3,
+  "explanation": "consider는 동명사를 목적어로 쓴다.",
+  "ref": "5-1 동명사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-035",
+  "topic": "준동사",
+  "question": "The suspect denied ____ into the store, although a camera had recorded his face.",
+  "choices": [
+   "to break",
+   "breaking",
+   "to be breaking",
+   "to have broken"
+  ],
+  "answer": 2,
+  "explanation": "deny는 동명사를 목적어로 쓴다.",
+  "ref": "5-1 동명사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-036",
+  "topic": "준동사",
+  "question": "The new job involves ____ to several countries every year.",
+  "choices": [
+   "to travel",
+   "to have traveled",
+   "having traveled",
+   "traveling"
+  ],
+  "answer": 4,
+  "explanation": "involve는 동명사를 목적어로 쓴다.",
+  "ref": "5-1 동명사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-037",
+  "topic": "준동사",
+  "question": "After a long discussion, the couple decided ____ their wedding in a small garden.",
+  "choices": [
+   "having held",
+   "to hold",
+   "to have held",
+   "holding"
+  ],
+  "answer": 2,
+  "explanation": "decide는 to부정사를 목적어로 쓴다.",
+  "ref": "5-2 to부정사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-038",
+  "topic": "준동사",
+  "question": "The witness was afraid and refused ____ any questions from reporters.",
+  "choices": [
+   "to answer",
+   "answering",
+   "to have answered",
+   "having answered"
+  ],
+  "answer": 1,
+  "explanation": "refuse는 to부정사를 목적어로 쓴다.",
+  "ref": "5-2 to부정사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-039",
+  "topic": "준동사",
+  "question": "Many young families cannot afford ____ a house in the capital.",
+  "choices": [
+   "buying",
+   "to have bought",
+   "having bought",
+   "to buy"
+  ],
+  "answer": 4,
+  "explanation": "afford는 to부정사를 목적어로 쓴다. cannot afford to ~는 ‘~할 여유가 없다’이다.",
+  "ref": "5-2 to부정사를 목적어로 쓰는 동사"
+ },
+ {
+  "id": "gt-040",
+  "topic": "준동사",
+  "question": "The coach encouraged the players ____ on their teamwork.",
+  "choices": [
+   "to have focused",
+   "focusing",
+   "to focus",
+   "having focused"
+  ],
+  "answer": 3,
+  "explanation": "encourage + 목적어 + to부정사 구조이다.",
+  "ref": "5-3 목적어 + to부정사, 수동태 + to부정사"
+ },
+ {
+  "id": "gt-041",
+  "topic": "준동사",
+  "question": "Employees are required ____ their ID cards whenever they enter the building.",
+  "choices": [
+   "showing",
+   "to have shown",
+   "having shown",
+   "to show"
+  ],
+  "answer": 4,
+  "explanation": "require가 수동태가 되면 be required + to부정사로 쓴다.",
+  "ref": "5-3 목적어 + to부정사, 수동태 + to부정사"
+ },
+ {
+  "id": "gt-042",
+  "topic": "준동사",
+  "question": "Rachel stopped at the gas station ____ her car before the long drive.",
+  "choices": [
+   "having refueled",
+   "to refuel",
+   "to have refueled",
+   "refueling"
+  ],
+  "answer": 2,
+  "explanation": "‘연료를 넣기 위해’라는 목적을 나타내므로 to부정사가 맞다.",
+  "ref": "5-5 to부정사의 수식·목적과 동명사 관용표현"
+ },
+ {
+  "id": "gt-043",
+  "topic": "준동사",
+  "question": "____ a foreign language takes patience, but it opens many doors.",
+  "choices": [
+   "To have learned",
+   "Learned",
+   "Learning",
+   "Having learned"
+  ],
+  "answer": 3,
+  "explanation": "문장의 주어 자리이다. 일반적인 사실을 말하는 단순 동명사 Learning이 맞다.",
+  "ref": "5-5 to부정사의 수식·목적과 동명사 관용표현"
+ },
+ {
+  "id": "gt-044",
+  "topic": "준동사",
+  "question": "The students are looking forward to ____ the famous scientist next week.",
+  "choices": [
+   "meeting",
+   "having met",
+   "meet",
+   "have met"
+  ],
+  "answer": 1,
+  "explanation": "look forward to의 to는 전치사이므로 뒤에 동명사가 온다. 다음 주의 일이라 having met은 맞지 않는다.",
+  "ref": "5-5 to부정사의 수식·목적과 동명사 관용표현"
+ },
+ {
+  "id": "gt-045",
+  "topic": "연결어",
+  "question": "The restaurant serves excellent food. ____, its staff are friendly and helpful, so it is always full.",
+  "choices": [
+   "Instead",
+   "Nevertheless",
+   "Moreover",
+   "Otherwise"
+  ],
+  "answer": 3,
+  "explanation": "‘음식이 훌륭하다’에 ‘직원도 친절하다’는 장점을 더하므로 추가의 Moreover가 맞다.",
+  "ref": "6-2 접속부사"
+ },
+ {
+  "id": "gt-046",
+  "topic": "연결어",
+  "question": "Tina studied hard for the driving test. ____, she failed it by one point.",
+  "choices": [
+   "However",
+   "For example",
+   "Therefore",
+   "In addition"
+  ],
+  "answer": 1,
+  "explanation": "열심히 공부한 것과 떨어진 것은 반대되는 내용이므로 However가 맞다.",
+  "ref": "6-2 접속부사"
+ },
+ {
+  "id": "gt-047",
+  "topic": "연결어",
+  "question": "____ the heavy traffic, we arrived at the theater on time.",
+  "choices": [
+   "Because of",
+   "Unless",
+   "Although",
+   "Despite"
+  ],
+  "answer": 4,
+  "explanation": "뒤에 명사(the heavy traffic)만 있으므로 전치사가 필요하고, 뜻은 ‘~에도 불구하고’이다. Although와 Unless 뒤에는 문장이 온다.",
+  "ref": "6-3 전치사와 접속사 구별"
+ },
+ {
+  "id": "gt-048",
+  "topic": "연결어",
+  "question": "You cannot enter the concert hall ____ you have a valid ticket.",
+  "choices": [
+   "so that",
+   "unless",
+   "because",
+   "once"
+  ],
+  "answer": 2,
+  "explanation": "‘유효한 표가 없으면 들어갈 수 없다’는 뜻이므로 unless(~하지 않으면)가 맞다.",
+  "ref": "6-1 접속사"
+ },
+ {
+  "id": "gt-049",
+  "topic": "관계사",
+  "question": "My uncle still drives the car ____.",
+  "choices": [
+   "what he bought in 1995",
+   "who he bought in 1995",
+   "that he bought in 1995",
+   "where he bought in 1995"
+  ],
+  "answer": 3,
+  "explanation": "선행사 the car는 사물이고 뒤에 bought의 목적어가 빠져 있으므로 관계대명사 that이 맞다.",
+  "ref": "7-1 관계대명사 who, whom, whose, which, that"
+ },
+ {
+  "id": "gt-050",
+  "topic": "관계사",
+  "question": "The nurse ____ was very kind to my grandmother.",
+  "choices": [
+   "who worked the night shift",
+   "what worked the night shift",
+   "which worked the night shift",
+   "whom worked the night shift"
+  ],
+  "answer": 1,
+  "explanation": "선행사가 사람이고 뒤에 주어가 빠져 있으므로 주격 관계대명사 who가 맞다.",
+  "ref": "7-1 관계대명사 who, whom, whose, which, that"
+ },
+ {
+  "id": "gt-051",
+  "topic": "관계사",
+  "question": "The Han River, ____, is a popular place for picnics.",
+  "choices": [
+   "who flows through Seoul",
+   "which flows through Seoul",
+   "where flows through Seoul",
+   "that flows through Seoul"
+  ],
+  "answer": 2,
+  "explanation": "쉼표 뒤의 계속적 용법에는 that을 쓸 수 없다. 사물이고 주어가 빠져 있으므로 which가 맞다.",
+  "ref": "7-2 쉼표 뒤의 관계대명사"
+ },
+ {
+  "id": "gt-052",
+  "topic": "관계사",
+  "question": "Next month, we will visit the small town ____.",
+  "choices": [
+   "which my parents first met",
+   "who my parents first met",
+   "what my parents first met",
+   "where my parents first met"
+  ],
+  "answer": 4,
+  "explanation": "my parents first met은 빠진 것이 없는 완전한 문장이므로 장소의 관계부사 where가 맞다.",
+  "ref": "7-3 관계부사 where, when, why"
+ }
+]

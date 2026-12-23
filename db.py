@@ -30,6 +30,7 @@ SUBJECTS = [
     ("sangbeop", "상법 보험편", "loss_adjuster", "sangbeop_cards.json"),
     ("nongup", "농어업재해보험법령", "loss_adjuster", "nongup_cards.json"),
     ("nonghak", "재배학 및 원예작물학", "loss_adjuster", "nonghak_cards.json"),
+    ("gtelp", "G-TELP 문법", "gtelp", "gtelp_cards.json"),
 ]
 
 # 예상문제 과목: (과목 코드, 화면 이름, 문제 파일 이름)
@@ -37,6 +38,7 @@ QUIZ_SUBJECTS = [
     ("sangbeop", "상법 보험편", "questions_sangbeop.json"),
     ("nongup", "농어업재해보험법령", "questions_nongup.json"),
     ("nonghak", "재배학 및 원예작물학", "questions_nonghak.json"),
+    ("gtelp", "G-TELP 문법", "questions_gtelp.json"),
 ]
 
 # 자료실 정리본: (파일 이름(확장자 빼고), 화면 제목, 과목 코드, 과목 안 범위)
@@ -47,12 +49,14 @@ DOCS = [
     ("nongup_decree", "농어업재해보험법 시행령 — 원문·핵심포인트", "nongup", "시행령"),
     ("nongup_guide", "농업재해보험 손해평가요령 — 원문·핵심포인트", "nongup", "손해평가요령"),
     ("nonghak", "재배학 및 원예작물학 — 핵심이론·핵심포인트", "nonghak", ""),
+    ("gtelp_grammar", "G-TELP Level 2 문법 — 핵심포인트", "gtelp", ""),
 ]
 
 # 처음 실행할 때 넣을 시험 정보. 날짜는 설정 화면에서 바꿀 수 있어요.
 DEFAULT_EXAMS = [
     ("loss_adjuster", "손해평가사 1차", "2027-04-01"),
     ("consultant", "경영지도사 2차 (마케팅)", "2027-04-01"),
+    ("gtelp", "G-TELP Level 2", "2027-04-01"),
 ]
 
 

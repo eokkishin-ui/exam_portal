@@ -61,7 +61,7 @@
 {% else %}
 <div class="card">
   <div class="meta">
-    <span class="tag">{% if card.k in ('조문', '이론') %}{{ card.ch }}{% elif card.k == 'OX' %}기출 변형 OX{% else %}{{ card.k }}{% endif %}</span>
+    <span class="tag">{% if card.k in ('조문', '이론') %}{{ card.ch }}{% elif card.k == 'OX' %}{{ 'OX 점검' if filters.subject == 'gtelp' else '기출 변형 OX' }}{% else %}{{ card.k }}{% endif %}</span>
     <span>{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
       {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
   </div>
