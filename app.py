@@ -138,7 +138,8 @@ def home():
             daily = max(10, math.ceil(left / days_left)) if days_left > 0 and left > 0 else 0
             subjects.append(dict(code=code, name=name, total=total, known=known,
                                  missed=missed, left=left, daily=daily,
-                                 pct=round(known / total * 100) if total else 0))
+                                 pct=round(known / total * 100) if total else 0,
+                                 doc_url=subject_doc_url(code)))
 
         # 오늘 본 카드 수
         today_count = conn.execute(
@@ -197,6 +198,12 @@ def home():
                            today_label=today_label, today_count=today_count, history=history, peak=peak,
                            weak=weak, card_sum=card_sum, quiz_sum=quiz_sum, folders=folders,
                            file_count=sum(f["n"] for f in folders), doc_count=len(db.DOCS), recents=recents)
+
+
+def subject_doc_url(subject):
+    """과목의 정리본 주소. 정리본이 여러 개인 과목은 목록(자료실)으로 보내요."""
+    slugs = [slug for slug, _title, subj, _grp in db.DOCS if subj == subject]
+    return url_for("doc_view", slug=slugs[0]) if len(slugs) == 1 else url_for("library.index")
 
 
 def recent_items(conn, limit=6):

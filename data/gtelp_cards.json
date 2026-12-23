@@ -1,0 +1,1423 @@
+[
+ {
+  "id": "gt1-1",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-1",
+  "t": "시제 문제 푸는 법",
+  "tx": [
+   "G-TELP Level 2의 시제 문제는 대부분 진행 시제 6가지(현재·과거·미래 진행, 현재완료·과거완료·미래완료 진행) 중에서 정답이 나온다.",
+   "해석보다 시간 신호어 찾기가 먼저다. 신호어로 ‘언제’를 정하고, ‘for + 기간’이나 since가 있으면 완료진행을 고른다.",
+   "예) Tom is sleeping right now. — Tom은 지금 자고 있다. (right now → 현재진행)",
+   "예) Tom has been sleeping for ten hours. — Tom은 10시간째 자고 있다. (for + 기간, 지금까지 → 현재완료진행)"
+  ],
+  "p": [
+   "1단계: 보기가 같은 동사의 여러 시제이면 시제 문제. 빈칸 앞뒤의 시간 표현에 밑줄을 긋는다.",
+   "2단계: 기준 시점(지금 / 과거 / 미래)을 정한다.",
+   "3단계: 그 시점까지 이어진 기간(for, since)이 있으면 ‘완료진행’, 없으면 그냥 ‘진행’.",
+   "보기에 단순 시제(현재·과거·미래)와 진행 시제가 함께 있고 신호어가 있으면 진행 시제를 먼저 의심한다."
+  ]
+ },
+ {
+  "id": "gt1-2",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-2",
+  "t": "현재진행 (am/is/are + -ing)",
+  "tx": [
+   "말하고 있는 지금, 또는 요즘 한창 진행 중인 일을 나타낸다.",
+   "예) The chef is preparing our dinner at the moment. — 요리사가 지금 우리 저녁을 준비하고 있다."
+  ],
+  "p": [
+   "신호어: right now, now, at the moment, currently, at present, nowadays, these days",
+   "신호어가 없어도 ‘지금 바빠서 전화를 못 받는다’처럼 현재 상황을 설명하면 현재진행.",
+   "for + 기간이나 since가 함께 있으면 현재진행이 아니라 현재완료진행이다."
+  ]
+ },
+ {
+  "id": "gt1-3",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-3",
+  "t": "과거진행 (was/were + -ing)",
+  "tx": [
+   "과거의 어느 한 시점에 한창 진행 중이던 일을 나타낸다. ‘과거에 A가 일어났을 때 B하고 있었다’의 B 자리다.",
+   "예) I was taking a shower when the phone rang. — 전화가 울렸을 때 나는 샤워하고 있었다.",
+   "예) While she was driving home, it started to snow. — 그녀가 집으로 운전하는 동안 눈이 오기 시작했다."
+  ],
+  "p": [
+   "신호어: when + 과거동사, while절, at + 과거 시각, yesterday, last night",
+   "when 뒤에는 짧게 끝난 일(과거시제), 빈칸에는 진행 중이던 일(과거진행)이 온다.",
+   "for + 기간이 붙어 ‘그때까지 얼마 동안’이 되면 과거완료진행으로 바뀐다."
+  ]
+ },
+ {
+  "id": "gt1-4",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-4",
+  "t": "미래진행 (will be + -ing)",
+  "tx": [
+   "미래의 어느 한 시점에 한창 진행 중일 일을 나타낸다.",
+   "예) When you arrive tomorrow, I will be waiting at the gate. — 내일 네가 도착할 때 나는 게이트에서 기다리고 있을 것이다."
+  ],
+  "p": [
+   "신호어: when/if + 현재시제, tomorrow, next week, at + 미래 시각, until + 미래 시점",
+   "시간·조건의 부사절(when, if, by the time)에서는 현재시제가 미래를 대신한다. 현재시제만 보고 ‘현재’로 착각하지 않는다."
+  ]
+ },
+ {
+  "id": "gt1-5",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-5",
+  "t": "현재완료진행 (have/has been + -ing)",
+  "tx": [
+   "과거에 시작해서 지금까지 계속되고 있는 일을 나타낸다.",
+   "예) She has been teaching here since 2015. — 그녀는 2015년부터 지금까지 여기서 가르치고 있다.",
+   "예) They have been waiting for two hours now. — 그들은 지금 두 시간째 기다리고 있다."
+  ],
+  "p": [
+   "신호어: since + 과거 시점(또는 과거 문장), for + 기간 (now), ever since, lately",
+   "since 뒤의 과거동사에 끌려 과거시제를 고르지 않는다. since절은 시작점일 뿐이고 주절은 현재완료진행이다.",
+   "‘for + 기간’은 세 가지 완료진행에 모두 쓰이므로 기준 시점이 지금인지 꼭 확인한다."
+  ]
+ },
+ {
+  "id": "gt1-6",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-6",
+  "t": "과거완료진행 (had been + -ing)",
+  "tx": [
+   "과거의 어느 시점보다 더 앞에서 시작해 그때까지 계속된 일을 나타낸다.",
+   "예) He had been working for ten hours before he finally took a break. — 그는 마침내 쉬기 전까지 10시간 동안 일하고 있었다."
+  ],
+  "p": [
+   "신호어: for + 기간 + before / when / until / by the time + 과거동사",
+   "공식: [had been -ing + for 기간] + [when/before + 과거시제]",
+   "과거진행과의 차이는 기간이다. ‘그때 하고 있었다’는 과거진행, ‘그때까지 ~ 동안 하고 있었다’는 과거완료진행."
+  ]
+ },
+ {
+  "id": "gt1-7",
+  "k": "이론",
+  "g": "시제",
+  "ch": "제1장 시제",
+  "s": 3,
+  "no": "1-7",
+  "t": "미래완료진행 (will have been + -ing)",
+  "tx": [
+   "미래의 어느 시점이 되면 그때까지 얼마 동안 계속하고 있을 일을 나타낸다.",
+   "예) By next May, I will have been living in Busan for ten years. — 내년 5월이면 나는 부산에 산 지 10년이 된다."
+  ],
+  "p": [
+   "신호어: by + 미래 시점, by the time + 현재시제, 그리고 for + 기간",
+   "공식: [by the time + 현재시제] + [will have been -ing + for 기간]",
+   "미래진행과의 차이도 기간이다. 미래 시점에 for + 기간이 붙으면 미래완료진행."
+  ]
+ },
+ {
+  "id": "gt2-1",
+  "k": "이론",
+  "g": "가정법",
+  "ch": "제2장 가정법",
+  "s": 3,
+  "no": "2-1",
+  "t": "가정법 과거 (현재 사실의 반대)",
+  "tx": [
+   "‘지금 ~라면 ~할 텐데’처럼 현재 사실과 반대되는 상황을 가정한다.",
+   "예) If I had a car, I would drive to work. — 차가 있다면 차로 출근할 텐데. (지금 차가 없다)",
+   "예) If I were you, I would accept the offer. — 내가 너라면 그 제안을 받아들일 텐데."
+  ],
+  "p": [
+   "공식: If + 주어 + 과거동사(be동사는 were), 주어 + would/could/might + 동사원형",
+   "if절에 과거동사가 보이면 주절은 would + 동사원형.",
+   "반대로 주절에 would + 동사원형이 보이고 if절이 빈칸이면 과거동사를 고른다.",
+   "were to + 동사원형도 같은 짝이다: If he were to quit, we would be in trouble."
+  ]
+ },
+ {
+  "id": "gt2-2",
+  "k": "이론",
+  "g": "가정법",
+  "ch": "제2장 가정법",
+  "s": 3,
+  "no": "2-2",
+  "t": "가정법 과거완료 (과거 사실의 반대)",
+  "tx": [
+   "‘그때 ~했더라면 ~했을 텐데’처럼 이미 지난 과거 사실과 반대되는 상황을 가정한다.",
+   "예) If she had left earlier, she would have caught the train. — 더 일찍 떠났더라면 그녀는 기차를 탔을 텐데. (실제로는 놓쳤다)"
+  ],
+  "p": [
+   "공식: If + 주어 + had p.p., 주어 + would/could/might + have p.p.",
+   "if절에 had p.p.가 보이면 주절은 would have p.p.",
+   "If I had a car의 had는 일반동사 과거(가정법 과거)이고, If I had bought의 had는 had p.p.(과거완료)이다. had 뒤에 p.p.가 있는지 확인한다."
+  ]
+ },
+ {
+  "id": "gt2-3",
+  "k": "이론",
+  "g": "가정법",
+  "ch": "제2장 가정법",
+  "s": 1,
+  "no": "2-3",
+  "t": "혼합 가정법",
+  "tx": [
+   "과거의 일이 달랐다면 현재가 다를 것이라고 가정한다. if절은 과거, 주절은 현재를 말한다.",
+   "예) If I had saved more money, I would be on vacation now. — 돈을 더 모았더라면 지금 휴가 중일 텐데."
+  ],
+  "p": [
+   "공식: If + 주어 + had p.p., 주어 + would + 동사원형 + now/today",
+   "had p.p.인데 주절에 now, today, still 같은 현재 신호어가 있으면 혼합 가정법을 의심한다.",
+   "자주 나오는 유형은 아니다. 현재 신호어가 없으면 기본 공식(would have p.p.)대로 푼다."
+  ]
+ },
+ {
+  "id": "gt2-4",
+  "k": "이론",
+  "g": "가정법",
+  "ch": "제2장 가정법",
+  "s": 2,
+  "no": "2-4",
+  "t": "if가 생략된 도치 가정법",
+  "tx": [
+   "if를 생략하면 had나 were가 주어 앞으로 나온다. 뜻과 공식은 그대로다.",
+   "예) Had I known the truth, I would have told you. — 진실을 알았더라면 너에게 말했을 텐데. (= If I had known)",
+   "예) Were he taller, he could reach the shelf. — 키가 더 크다면 그는 선반에 손이 닿을 텐데. (= If he were taller)"
+  ],
+  "p": [
+   "문장이 Had + 주어 + p.p.로 시작하고 물음표가 없으면 가정법 과거완료 → would have p.p.",
+   "문장이 Were + 주어로 시작하고 물음표가 없으면 가정법 과거 → would + 동사원형."
+  ]
+ },
+ {
+  "id": "gt3-1",
+  "k": "이론",
+  "g": "당위성(should 생략)",
+  "ch": "제3장 당위성(should 생략)",
+  "s": 3,
+  "no": "3-1",
+  "t": "당위성 동사 + that + 동사원형",
+  "tx": [
+   "주장·요구·제안·명령을 뜻하는 동사 뒤의 that절에서는 should가 생략되고 동사원형만 남는다.",
+   "예) The doctor recommended that he exercise daily. — 의사는 그가 매일 운동해야 한다고 권했다.",
+   "예) She insisted that the report be finished by noon. — 그녀는 보고서가 정오까지 끝나야 한다고 주장했다."
+  ],
+  "p": [
+   "대표 동사: recommend, suggest, advise, propose, insist, demand, request, require, ask, order, command, urge",
+   "주어가 he/she/it이어도 -s를 붙이지 않고, 주절이 과거여도 동사원형. be동사는 그대로 be.",
+   "부정은 not + 동사원형: She asked that he not be late.",
+   "예외: suggest가 ‘암시하다’, insist가 ‘(사실이라고) 주장하다’의 뜻이면 원래 시제를 쓴다."
+  ]
+ },
+ {
+  "id": "gt3-2",
+  "k": "이론",
+  "g": "당위성(should 생략)",
+  "ch": "제3장 당위성(should 생략)",
+  "s": 3,
+  "no": "3-2",
+  "t": "이성적 판단 형용사 + that + 동사원형",
+  "tx": [
+   "‘중요하다, 필수적이다’ 같은 판단의 형용사 뒤 that절에서도 should가 생략되고 동사원형이 온다.",
+   "예) It is important that every member attend the meeting. — 모든 회원이 회의에 참석하는 것이 중요하다."
+  ],
+  "p": [
+   "대표 형용사: important, essential, necessary, vital, crucial, critical, imperative, best, mandatory, advisable",
+   "공식: It is + 형용사 + that + 주어 + 동사원형",
+   "보기에 동사원형이 하나 있고 앞에 이런 단어 + that이 보이면 해석하지 않고 동사원형을 고른다."
+  ]
+ },
+ {
+  "id": "gt4-1",
+  "k": "이론",
+  "g": "조동사",
+  "ch": "제4장 조동사",
+  "s": 2,
+  "no": "4-1",
+  "t": "can / could, may / might",
+  "tx": [
+   "can은 능력·가능, could는 과거의 능력이나 약한 가능성을 나타낸다. may와 might는 불확실한 추측이나 허락을 나타낸다.",
+   "예) Cheetahs can run faster than any other land animal. — 치타는 다른 어떤 육상 동물보다 빨리 달릴 수 있다.",
+   "예) Take an umbrella. It might rain later. — 우산을 가져가. 나중에 비가 올지도 몰라."
+  ],
+  "p": [
+   "능력·일반적 사실로 가능한 일 → can (과거의 능력이면 could)",
+   "‘~일지도 모른다’처럼 확신이 없는 추측 → may / might. 함께 나오는 말: not sure, perhaps, in case",
+   "조동사 문제는 공식이 아니라 해석으로 푼다. 앞뒤 문장까지 읽고 네 개를 하나씩 넣어 본다."
+  ]
+ },
+ {
+  "id": "gt4-2",
+  "k": "이론",
+  "g": "조동사",
+  "ch": "제4장 조동사",
+  "s": 2,
+  "no": "4-2",
+  "t": "must / should, will / would",
+  "tx": [
+   "must는 꼭 지켜야 하는 의무나 강한 확신, should는 ‘~하는 게 좋다’는 조언, will은 미래의 일이나 의지를 나타낸다.",
+   "예) All visitors must show their ID at the gate. — 모든 방문객은 입구에서 신분증을 보여 주어야 한다.",
+   "예) You should try the new bakery. — 새로 생긴 빵집에 한번 가 보는 게 좋겠어.",
+   "예) He said he would call me back. — 그는 나에게 다시 전화하겠다고 말했다."
+  ],
+  "p": [
+   "법·규칙·벌금·금지 이야기가 나오면 must, 가벼운 권유나 조언이면 should.",
+   "계획·약속·확실한 미래는 will. 주절이 과거(said, promised)이면 would.",
+   "would는 과거의 반복된 습관(~하곤 했다)에도 쓴다: When I was young, we would swim in the river."
+  ]
+ },
+ {
+  "id": "gt4-3",
+  "k": "이론",
+  "g": "조동사",
+  "ch": "제4장 조동사",
+  "s": 1,
+  "no": "4-3",
+  "t": "조동사 + have p.p.",
+  "tx": [
+   "지난 일에 대한 추측이나 후회를 나타낸다.",
+   "예) The ground is wet. It must have rained last night. — 땅이 젖었다. 어젯밤에 비가 왔음에 틀림없다.",
+   "예) I should have studied harder. — 더 열심히 공부했어야 했는데. (하지 않았다)"
+  ],
+  "p": [
+   "must have p.p. = ~했음에 틀림없다 / may·might have p.p. = ~했을지도 모른다",
+   "should have p.p. = ~했어야 했는데 (안 했다) / could have p.p. = ~할 수도 있었는데 (안 했다)",
+   "cannot have p.p. = ~했을 리가 없다"
+  ]
+ },
+ {
+  "id": "gt5-1",
+  "k": "이론",
+  "g": "준동사",
+  "ch": "제5장 준동사",
+  "s": 3,
+  "no": "5-1",
+  "t": "동명사를 목적어로 쓰는 동사",
+  "tx": [
+   "빈칸 앞 동사가 동명사(-ing)만 목적어로 쓰는 동사이면 동명사가 정답이다.",
+   "예) She avoided answering the question. — 그녀는 질문에 답하는 것을 피했다.",
+   "예) Would you mind opening the window? — 창문을 열어 주시겠어요?"
+  ],
+  "p": [
+   "즐기기·끝내기: enjoy, finish, quit, keep, practice",
+   "피하기·미루기: avoid, postpone, delay, resist, dread, risk",
+   "생각·제안: consider, imagine, suggest, recommend, advocate, anticipate",
+   "인정·부정·기타: admit, deny, mind, involve, prohibit",
+   "보기의 having p.p.는 대개 오답 함정이다. 단순한 -ing를 먼저 고른다."
+  ]
+ },
+ {
+  "id": "gt5-2",
+  "k": "이론",
+  "g": "준동사",
+  "ch": "제5장 준동사",
+  "s": 3,
+  "no": "5-2",
+  "t": "to부정사를 목적어로 쓰는 동사",
+  "tx": [
+   "빈칸 앞 동사가 미래의 일·의지·결심을 나타내면 to부정사가 정답인 경우가 많다.",
+   "예) We decided to sell the house. — 우리는 집을 팔기로 결정했다.",
+   "예) He refused to sign the contract. — 그는 계약서에 서명하기를 거부했다."
+  ],
+  "p": [
+   "희망·계획: want, wish, hope, expect, plan, aim, strive",
+   "결정·약속: decide, choose, agree, promise, offer, refuse",
+   "그 밖에: manage, fail, afford, hesitate, tend, pretend",
+   "보기의 to have p.p.는 대개 오답 함정이다. 단순한 to + 동사원형을 먼저 고른다."
+  ]
+ },
+ {
+  "id": "gt5-3",
+  "k": "이론",
+  "g": "준동사",
+  "ch": "제5장 준동사",
+  "s": 2,
+  "no": "5-3",
+  "t": "목적어 + to부정사, 수동태 + to부정사",
+  "tx": [
+   "‘누구에게 ~하게 하다’라는 동사는 [동사 + 목적어 + to부정사]로 쓴다. 수동태가 되면 [be p.p. + to부정사]가 된다.",
+   "예) The app allows users to edit photos. — 그 앱은 사용자가 사진을 편집할 수 있게 해 준다.",
+   "예) Users are allowed to edit photos. — 사용자는 사진을 편집하는 것이 허용된다."
+  ],
+  "p": [
+   "대표 동사: allow, enable, encourage, ask, require, advise, persuade, force, urge, remind",
+   "advise, allow, encourage는 목적어(사람)가 없으면 동명사, 있으면 to부정사: allow smoking / allow him to smoke",
+   "be expected to, be required to, be supposed to, be likely to는 통째로 외운다."
+  ]
+ },
+ {
+  "id": "gt5-4",
+  "k": "이론",
+  "g": "준동사",
+  "ch": "제5장 준동사",
+  "s": 2,
+  "no": "5-4",
+  "t": "동명사와 to부정사의 뜻이 다른 동사",
+  "tx": [
+   "둘 다 쓸 수 있지만 뜻이 달라지는 동사는 ‘이미 한 일’인지 ‘앞으로 할 일’인지로 구별한다.",
+   "예) I remember locking the door. — 문을 잠근 것을 기억한다. (이미 했다)",
+   "예) Remember to lock the door. — 문 잠그는 것을 기억해라. (앞으로 할 일)"
+  ],
+  "p": [
+   "remember / forget + -ing = (과거에) 한 것을 기억하다 / 잊다, + to = (앞으로) 할 것을 기억하다 / 잊다",
+   "stop + -ing = ~하던 것을 멈추다, stop + to = ~하려고 멈추다",
+   "try + -ing = 시험 삼아 ~해 보다, try + to = ~하려고 노력하다",
+   "regret + -ing = ~한 것을 후회하다, regret + to = ~하게 되어 유감이다"
+  ]
+ },
+ {
+  "id": "gt5-5",
+  "k": "이론",
+  "g": "준동사",
+  "ch": "제5장 준동사",
+  "s": 3,
+  "no": "5-5",
+  "t": "to부정사의 수식·목적과 동명사 관용표현",
+  "tx": [
+   "빈칸 앞에 목적어를 필요로 하는 동사가 없으면 to부정사의 역할(명사 수식, 목적)을 확인한다. 전치사 뒤에는 동명사가 온다.",
+   "예) She went to the library to borrow a book. — 그녀는 책을 빌리려고 도서관에 갔다. (목적)",
+   "예) I have a report to write. — 나는 써야 할 보고서가 있다. (명사 수식)",
+   "예) Exercising every day is good for you. — 매일 운동하는 것은 몸에 좋다. (주어)"
+  ],
+  "p": [
+   "완전한 문장 뒤에서 ‘~하기 위해’로 해석되면 to부정사.",
+   "명사 뒤에서 ‘~할, ~하는’으로 해석되면 to부정사: a way to, time to, the ability to, a chance to",
+   "문장의 주어 자리는 주로 동명사, 전치사 뒤도 동명사.",
+   "It is + 형용사(easy, important) + to부정사: 가짜 주어 it 구문.",
+   "to가 전치사인 표현 뒤에는 동명사: look forward to -ing, be used to -ing(~에 익숙하다)",
+   "관용표현: spend + 시간 + -ing, have difficulty -ing, be worth -ing, cannot help -ing"
+  ]
+ },
+ {
+  "id": "gt6-1",
+  "k": "이론",
+  "g": "연결어",
+  "ch": "제6장 연결어",
+  "s": 2,
+  "no": "6-1",
+  "t": "접속사",
+  "tx": [
+   "접속사는 두 문장을 하나로 이어 준다. 뒤에 주어 + 동사가 온다.",
+   "예) Although it was raining, the game continued. — 비가 오고 있었지만 경기는 계속되었다.",
+   "예) I will not go unless you come with me. — 네가 함께 가지 않으면 나는 가지 않겠다."
+  ],
+  "p": [
+   "이유: because, since, as / 결과: so / 목적: so that ~ can",
+   "양보(비록 ~지만): although, though, even though / 대조: while, whereas, but",
+   "조건: if, unless(~하지 않으면), as long as(~하는 한), once(일단 ~하면)",
+   "시간: when, while, before, after, until(~까지), as soon as"
+  ]
+ },
+ {
+  "id": "gt6-2",
+  "k": "이론",
+  "g": "연결어",
+  "ch": "제6장 연결어",
+  "s": 3,
+  "no": "6-2",
+  "t": "접속부사",
+  "tx": [
+   "접속부사는 두 문장의 논리 관계를 보여 준다. 보통 마침표 뒤에 오고 뒤에 쉼표가 붙는다: 문장. However, 문장.",
+   "예) The hotel was expensive. However, the service was poor. — 호텔은 비쌌다. 하지만 서비스는 형편없었다."
+  ],
+  "p": [
+   "대조: however, on the other hand, in contrast / 양보: nevertheless, nonetheless, even so",
+   "결과: therefore, thus, as a result, consequently",
+   "추가: moreover, furthermore, in addition, besides / 예시: for example, for instance",
+   "강조·사실: in fact, indeed / 대신: instead / 그렇지 않으면: otherwise / 그동안: meanwhile",
+   "빈칸을 가리고 앞 문장과 뒤 문장의 관계(반대·결과·추가·예시)를 먼저 정한 다음 보기를 본다."
+  ]
+ },
+ {
+  "id": "gt6-3",
+  "k": "이론",
+  "g": "연결어",
+  "ch": "제6장 연결어",
+  "s": 2,
+  "no": "6-3",
+  "t": "전치사와 접속사 구별",
+  "tx": [
+   "뜻이 같아도 뒤에 명사가 오면 전치사, 주어 + 동사가 오면 접속사를 쓴다.",
+   "예) Despite the rain, we went out. — 비에도 불구하고 우리는 나갔다. (뒤에 명사)",
+   "예) Although it rained, we went out. — 비가 왔지만 우리는 나갔다. (뒤에 문장)"
+  ],
+  "p": [
+   "~ 때문에: because of, due to + 명사 / because + 문장",
+   "~에도 불구하고: despite, in spite of + 명사 / although + 문장",
+   "~ 동안: during + 명사 / while + 문장",
+   "~ 대신에: instead of + 명사·동명사"
+  ]
+ },
+ {
+  "id": "gt7-1",
+  "k": "이론",
+  "g": "관계사",
+  "ch": "제7장 관계사",
+  "s": 3,
+  "no": "7-1",
+  "t": "관계대명사 who, whom, whose, which, that",
+  "tx": [
+   "앞의 명사(선행사)를 꾸며 주는 절을 이끈다. 관계대명사 뒤에는 주어나 목적어가 빠진 불완전한 문장이 온다.",
+   "예) The man who lives next door is a pilot. — 옆집에 사는 남자는 조종사이다.",
+   "예) The book that I bought yesterday is interesting. — 내가 어제 산 책은 재미있다."
+  ],
+  "p": [
+   "선행사가 사람: who(주격), whom(목적격) / 사물·동물: which / 둘 다: that / 소유: whose + 명사",
+   "보기는 보통 절 전체로 나온다. 선행사가 사람인지 사물인지 보고 먼저 두 개를 지운다.",
+   "선행사가 이미 있으면 what은 오답: what은 the thing which라는 뜻이라 선행사를 품고 있다."
+  ]
+ },
+ {
+  "id": "gt7-2",
+  "k": "이론",
+  "g": "관계사",
+  "ch": "제7장 관계사",
+  "s": 3,
+  "no": "7-2",
+  "t": "쉼표 뒤의 관계대명사",
+  "tx": [
+   "쉼표가 있는 계속적 용법은 선행사를 추가로 설명한다. 이 자리에는 that을 쓸 수 없다.",
+   "예) My car, which is ten years old, still runs well. — 내 차는 10년 됐는데 아직 잘 달린다."
+  ],
+  "p": [
+   "쉼표(,) 뒤 빈칸이면 that으로 시작하는 보기를 바로 지운다.",
+   "사람이면 who, 사물이면 which.",
+   "앞 문장 전체를 받을 때도 쉼표 + which를 쓴다: He was late, which made her angry."
+  ]
+ },
+ {
+  "id": "gt7-3",
+  "k": "이론",
+  "g": "관계사",
+  "ch": "제7장 관계사",
+  "s": 2,
+  "no": "7-3",
+  "t": "관계부사 where, when, why",
+  "tx": [
+   "장소·시간·이유를 나타내는 명사를 꾸민다. 관계부사 뒤에는 빠진 것이 없는 완전한 문장이 온다.",
+   "예) This is the park where we first met. — 여기는 우리가 처음 만난 공원이다.",
+   "예) This is the park which we visited. — 여기는 우리가 방문한 공원이다. (visited의 목적어가 빠짐)"
+  ],
+  "p": [
+   "장소 → where, 시간 → when, 이유(the reason) → why",
+   "선행사가 장소라고 무조건 where가 아니다. 뒤 문장이 완전하면 where, 주어나 목적어가 빠졌으면 which/that.",
+   "관계부사는 전치사 + which로 바꿀 수 있다: the house where I live = the house in which I live"
+  ]
+ },
+ {
+  "id": "gtm1",
+  "k": "신호어",
+  "g": "시제",
+  "q": "right now, at the moment, currently",
+  "a": "현재진행\nam/is/are + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm2",
+  "k": "신호어",
+  "g": "시제",
+  "q": "nowadays, these days",
+  "a": "현재진행\nam/is/are + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm3",
+  "k": "신호어",
+  "g": "시제",
+  "q": "when + 과거동사 (기간 표현 없음)",
+  "a": "과거진행\nwas/were + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm4",
+  "k": "신호어",
+  "g": "시제",
+  "q": "when + 현재동사, at 7 tomorrow (기간 표현 없음)",
+  "a": "미래진행\nwill be + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm5",
+  "k": "신호어",
+  "g": "시제",
+  "q": "since + 과거 시점, ever since",
+  "a": "현재완료진행\nhave/has been + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm6",
+  "k": "신호어",
+  "g": "시제",
+  "q": "for + 기간 + now",
+  "a": "현재완료진행\nhave/has been + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm7",
+  "k": "신호어",
+  "g": "시제",
+  "q": "for + 기간 + before/when + 과거동사",
+  "a": "과거완료진행\nhad been + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm8",
+  "k": "신호어",
+  "g": "시제",
+  "q": "by the time + 현재동사, for + 기간",
+  "a": "미래완료진행\nwill have been + -ing",
+  "r": "제1장 시제",
+  "hint": "어떤 시제일까요?"
+ },
+ {
+  "id": "gtm9",
+  "k": "공식",
+  "g": "가정법",
+  "q": "If + 주어 + 과거동사(were), 주어 + ____",
+  "a": "would/could/might + 동사원형",
+  "r": "제2장 가정법",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm10",
+  "k": "공식",
+  "g": "가정법",
+  "q": "If + 주어 + had p.p., 주어 + ____",
+  "a": "would/could/might + have p.p.",
+  "r": "제2장 가정법",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm11",
+  "k": "공식",
+  "g": "가정법",
+  "q": "If + 주어 + had p.p., 주어 + ____ + now",
+  "a": "would + 동사원형 (혼합 가정법)",
+  "r": "제2장 가정법",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm12",
+  "k": "공식",
+  "g": "가정법",
+  "q": "Had + 주어 + p.p., 주어 + ____",
+  "a": "would/could/might + have p.p.",
+  "r": "제2장 가정법",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm13",
+  "k": "공식",
+  "g": "가정법",
+  "q": "Were + 주어 ~, 주어 + ____",
+  "a": "would/could/might + 동사원형",
+  "r": "제2장 가정법",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm14",
+  "k": "공식",
+  "g": "당위성(should 생략)",
+  "q": "recommend / suggest / insist + that + 주어 + ____",
+  "a": "동사원형 (should 생략)",
+  "r": "제3장 당위성(should 생략)",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm15",
+  "k": "공식",
+  "g": "당위성(should 생략)",
+  "q": "It is important / essential / vital + that + 주어 + ____",
+  "a": "동사원형 (should 생략)",
+  "r": "제3장 당위성(should 생략)",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm16",
+  "k": "공식",
+  "g": "당위성(should 생략)",
+  "q": "당위성 that절의 부정",
+  "a": "not + 동사원형\n예) that he not be late",
+  "r": "제3장 당위성(should 생략)",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm22",
+  "k": "공식",
+  "g": "준동사",
+  "q": "allow / encourage / require + 목적어 + ____",
+  "a": "to부정사\n예) allow him to go",
+  "r": "제5장 준동사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm23",
+  "k": "공식",
+  "g": "준동사",
+  "q": "look forward to + ____",
+  "a": "동명사(-ing)\nto가 전치사",
+  "r": "제5장 준동사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm24",
+  "k": "공식",
+  "g": "준동사",
+  "q": "spend + 시간·돈 + ____",
+  "a": "동명사(-ing)",
+  "r": "제5장 준동사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm25",
+  "k": "공식",
+  "g": "준동사",
+  "q": "have difficulty + ____",
+  "a": "동명사(-ing)",
+  "r": "제5장 준동사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm36",
+  "k": "공식",
+  "g": "관계사",
+  "q": "쉼표(,) 뒤의 관계대명사로 쓸 수 없는 것",
+  "a": "that\n사람은 who, 사물은 which",
+  "r": "제7장 관계사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm37",
+  "k": "공식",
+  "g": "관계사",
+  "q": "장소 명사 + ____ + 완전한 문장",
+  "a": "where",
+  "r": "제7장 관계사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm38",
+  "k": "공식",
+  "g": "관계사",
+  "q": "장소 명사 + ____ + 목적어가 빠진 문장",
+  "a": "which / that",
+  "r": "제7장 관계사",
+  "hint": "빈칸이나 규칙을 떠올려 보세요."
+ },
+ {
+  "id": "gtm17",
+  "k": "뜻",
+  "g": "조동사",
+  "q": "must have p.p.",
+  "a": "~했음에 틀림없다",
+  "r": "제4장 조동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm18",
+  "k": "뜻",
+  "g": "조동사",
+  "q": "should have p.p.",
+  "a": "~했어야 했는데 (안 했다)",
+  "r": "제4장 조동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm19",
+  "k": "뜻",
+  "g": "조동사",
+  "q": "might have p.p.",
+  "a": "~했을지도 모른다",
+  "r": "제4장 조동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm20",
+  "k": "뜻",
+  "g": "조동사",
+  "q": "could have p.p.",
+  "a": "~할 수도 있었는데 (안 했다)",
+  "r": "제4장 조동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm21",
+  "k": "뜻",
+  "g": "조동사",
+  "q": "cannot have p.p.",
+  "a": "~했을 리가 없다",
+  "r": "제4장 조동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm26",
+  "k": "뜻",
+  "g": "준동사",
+  "q": "remember -ing / remember to",
+  "a": "-ing: (이미) 한 것을 기억하다\nto: (앞으로) 할 것을 기억하다",
+  "r": "제5장 준동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm27",
+  "k": "뜻",
+  "g": "준동사",
+  "q": "stop -ing / stop to",
+  "a": "-ing: ~하던 것을 멈추다\nto: ~하려고 멈추다",
+  "r": "제5장 준동사",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm28",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "however / nevertheless",
+  "a": "하지만 / 그럼에도 불구하고 (반대·양보)",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm29",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "therefore / consequently / as a result",
+  "a": "그러므로, 그 결과 (결과)",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm30",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "moreover / furthermore / in addition",
+  "a": "게다가 (추가)",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm31",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "otherwise",
+  "a": "그렇지 않으면",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm32",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "meanwhile",
+  "a": "그동안, 한편",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm33",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "unless",
+  "a": "~하지 않으면 (= if ~ not)",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm34",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "as long as",
+  "a": "~하는 한 (조건)",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtm35",
+  "k": "뜻",
+  "g": "연결어",
+  "q": "despite / although",
+  "a": "둘 다 ‘~에도 불구하고, ~지만’\ndespite + 명사 / although + 문장",
+  "r": "제6장 연결어",
+  "hint": "무슨 뜻일까요?"
+ },
+ {
+  "id": "gtv1",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "recommend (추천하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv2",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "choose (선택하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv3",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "practice (연습하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv4",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "anticipate (예상하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv5",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "risk (위험을 무릅쓰다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv6",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "admit (인정하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv7",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "expect (기대하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv8",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "hope (희망하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv9",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "quit (그만두다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv10",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "postpone (미루다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv11",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "ask (요청하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv12",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "avoid (피하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv13",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "fail (~하지 못하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv14",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "involve (포함하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv15",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "strive (노력하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv16",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "advocate (옹호하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv17",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "refuse (거부하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv18",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "afford (~할 여유가 있다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv19",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "manage (간신히 해내다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv20",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "agree (동의하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv21",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "dread (두려워하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv22",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "hesitate (망설이다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv23",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "mind (꺼리다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv24",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "promise (약속하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv25",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "aim (목표로 하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv26",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "imagine (상상하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv27",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "finish (끝내다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv28",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "enjoy (즐기다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv29",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "tend (~하는 경향이 있다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv30",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "resist (참다, 저항하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv31",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "offer (제안하다, 제공하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv32",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "wish (바라다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv33",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "want (원하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv34",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "keep (계속하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv35",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "pretend (~인 척하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv36",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "suggest (제안하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv37",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "consider (고려하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv38",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "plan (계획하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv39",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "deny (부인하다) + ____",
+  "a": "동명사 (-ing)",
+  "r": "5-1 동명사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtv40",
+  "k": "동명사·to부정사",
+  "g": "준동사",
+  "q": "decide (결정하다) + ____",
+  "a": "to부정사 (to + 동사원형)",
+  "r": "5-2 to부정사를 목적어로 쓰는 동사",
+  "hint": "동명사일까요, to부정사일까요?"
+ },
+ {
+  "id": "gtox1",
+  "k": "OX",
+  "g": "시제",
+  "q": "right now가 있으면 현재진행을 먼저 생각한다.",
+  "ox": "O",
+  "w": "단, for + 기간이 함께 있으면 현재완료진행"
+ },
+ {
+  "id": "gtox2",
+  "k": "OX",
+  "g": "시제",
+  "q": "since 뒤에 과거동사가 있으면 주절도 과거시제로 쓴다.",
+  "ox": "X",
+  "w": "주절은 현재완료진행 (since절은 시작점)"
+ },
+ {
+  "id": "gtox3",
+  "k": "OX",
+  "g": "시제",
+  "q": "I (was cooking / had been cooking) for an hour when he came. 의 정답은 had been cooking이다.",
+  "ox": "O",
+  "w": "for + 기간 + when + 과거 → 과거완료진행"
+ },
+ {
+  "id": "gtox4",
+  "k": "OX",
+  "g": "시제",
+  "q": "when you arrive tomorrow에서 arrive는 현재시제이므로 주절도 현재진행이다.",
+  "ox": "X",
+  "w": "시간 부사절의 현재는 미래를 뜻함 → 미래진행"
+ },
+ {
+  "id": "gtox5",
+  "k": "OX",
+  "g": "시제",
+  "q": "by the time + 현재시제, for + 기간이 함께 나오면 미래완료진행이다.",
+  "ox": "O",
+  "w": "will have been -ing"
+ },
+ {
+  "id": "gtox6",
+  "k": "OX",
+  "g": "가정법",
+  "q": "if절에 had p.p.가 있으면 주절은 보통 would have p.p.이다.",
+  "ox": "O",
+  "w": "가정법 과거완료 (now가 있으면 혼합 가정법)"
+ },
+ {
+  "id": "gtox7",
+  "k": "OX",
+  "g": "가정법",
+  "q": "If I had a car에서 had는 과거완료이므로 주절은 would have p.p.이다.",
+  "ox": "X",
+  "w": "had는 일반동사 과거 → 가정법 과거 → would + 동사원형"
+ },
+ {
+  "id": "gtox8",
+  "k": "OX",
+  "g": "가정법",
+  "q": "가정법 과거에서 be동사는 주어가 he여도 were를 쓴다.",
+  "ox": "O",
+  "w": "If he were here"
+ },
+ {
+  "id": "gtox9",
+  "k": "OX",
+  "g": "가정법",
+  "q": "Had I known은 If I had known과 같은 뜻이다.",
+  "ox": "O",
+  "w": "if 생략 도치"
+ },
+ {
+  "id": "gtox10",
+  "k": "OX",
+  "g": "당위성(should 생략)",
+  "q": "She suggested that he takes a rest. 는 맞는 문장이다.",
+  "ox": "X",
+  "w": "should 생략 → that he take a rest"
+ },
+ {
+  "id": "gtox11",
+  "k": "OX",
+  "g": "당위성(should 생략)",
+  "q": "It is essential that the door be locked. 는 맞는 문장이다.",
+  "ox": "O",
+  "w": "essential + that + 동사원형 be"
+ },
+ {
+  "id": "gtox12",
+  "k": "OX",
+  "g": "당위성(should 생략)",
+  "q": "주절 동사가 insisted처럼 과거이면 that절 동사도 과거로 쓴다.",
+  "ox": "X",
+  "w": "‘해야 한다’고 주장하는 뜻이면 시제와 관계없이 동사원형"
+ },
+ {
+  "id": "gtox13",
+  "k": "OX",
+  "g": "조동사",
+  "q": "법이나 규칙에 따른 의무에는 must가 어울린다.",
+  "ox": "O",
+  "w": "가벼운 조언은 should"
+ },
+ {
+  "id": "gtox14",
+  "k": "OX",
+  "g": "조동사",
+  "q": "should have p.p.는 ‘~했음에 틀림없다’는 뜻이다.",
+  "ox": "X",
+  "w": "~했어야 했는데 (‘틀림없다’는 must have p.p.)"
+ },
+ {
+  "id": "gtox15",
+  "k": "OX",
+  "g": "준동사",
+  "q": "avoid 뒤에는 to부정사가 온다.",
+  "ox": "X",
+  "w": "동명사: avoid answering"
+ },
+ {
+  "id": "gtox16",
+  "k": "OX",
+  "g": "준동사",
+  "q": "refuse 뒤에는 to부정사가 온다.",
+  "ox": "O",
+  "w": "refuse to sign"
+ },
+ {
+  "id": "gtox17",
+  "k": "OX",
+  "g": "준동사",
+  "q": "look forward to 뒤에는 동사원형이 온다.",
+  "ox": "X",
+  "w": "to가 전치사 → 동명사: look forward to seeing"
+ },
+ {
+  "id": "gtox18",
+  "k": "OX",
+  "g": "준동사",
+  "q": "encourage + 사람 뒤에는 to부정사가 온다.",
+  "ox": "O",
+  "w": "encourage him to try"
+ },
+ {
+  "id": "gtox19",
+  "k": "OX",
+  "g": "준동사",
+  "q": "stop to smoke는 ‘담배를 끊다’는 뜻이다.",
+  "ox": "X",
+  "w": "담배를 피우려고 멈추다 (끊다는 stop smoking)"
+ },
+ {
+  "id": "gtox20",
+  "k": "OX",
+  "g": "연결어",
+  "q": "despite 뒤에는 주어 + 동사가 온다.",
+  "ox": "X",
+  "w": "명사나 동명사 (주어 + 동사 앞에는 although)"
+ },
+ {
+  "id": "gtox21",
+  "k": "OX",
+  "g": "연결어",
+  "q": "otherwise는 ‘그렇지 않으면’이라는 뜻이다.",
+  "ox": "O",
+  "w": "앞의 일을 하지 않았을 때의 결과를 말한다"
+ },
+ {
+  "id": "gtox22",
+  "k": "OX",
+  "g": "연결어",
+  "q": "during 뒤에는 명사가, 접속사 while 뒤에는 문장이 온다.",
+  "ox": "O",
+  "w": "during the class / while I was in class"
+ },
+ {
+  "id": "gtox23",
+  "k": "OX",
+  "g": "관계사",
+  "q": "쉼표 뒤에서는 관계대명사 that을 쓸 수 있다.",
+  "ox": "X",
+  "w": "사람은 who, 사물은 which"
+ },
+ {
+  "id": "gtox24",
+  "k": "OX",
+  "g": "관계사",
+  "q": "선행사가 장소이면 항상 where를 쓴다.",
+  "ox": "X",
+  "w": "뒤 문장에 주어나 목적어가 빠졌으면 which/that"
+ },
+ {
+  "id": "gtox25",
+  "k": "OX",
+  "g": "관계사",
+  "q": "관계부사 뒤에는 완전한 문장이 온다.",
+  "ox": "O",
+  "w": "관계대명사 뒤는 불완전한 문장"
+ }
+]
