@@ -1,33 +1,67 @@
+{% from "_icons.html" import icon %}
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{% block title %}시험준비 포털{% endblock %}</title>
-{# 휴대폰 브라우저 주소창 색을 위쪽 메뉴 색과 맞춰요 #}
-<meta name="theme-color" content="#151a26">
+{# 휴대폰 브라우저 주소창 색을 위쪽 메뉴 색과 맞춰요 (아래 스크립트가 다크 모드에 맞게 바꿔요) #}
+<meta name="theme-color" content="#ffffff">
+<script>
+// 화면이 그려지기 전에 밝은/어두운 모드를 정해요. 직접 고른 적이 없으면 기기 설정을 따라가요.
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#0f1422' : '#ffffff';
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('theme'); } catch (e) {}
+  setTheme(saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+})();
+</script>
 {# 글꼴 서버에 미리 연결해 두면 글꼴이 더 빨리 와요 #}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 {# url_for('static', ...) 는 static 폴더의 파일 주소를 만들어 줘요 #}
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=style_v) }}">
 </head>
 <body>
-{# aria-current: 지금 보고 있는 메뉴를 표시해요 (화면 읽기 프로그램도 알아들어요) #}
-<nav class="top" aria-label="주 메뉴">
-  <a class="brand" href="{{ url_for('home') }}">시험준비 포털</a>
-  <a href="{{ url_for('home') }}" {{ 'aria-current=page' if request.endpoint == 'home' }}>홈</a>
-  <a href="{{ url_for('study') }}" {{ 'aria-current=page' if request.endpoint == 'study' }}>암기카드</a>
-  <a href="{{ url_for('quiz.index') }}" {{ 'aria-current=page' if request.blueprint == 'quiz' }}>예상문제</a>
-  <a href="{{ url_for('library.index') }}" {{ 'aria-current=page' if request.blueprint == 'library' }}>자료실</a>
-  <a href="{{ url_for('settings') }}" {{ 'aria-current=page' if request.endpoint == 'settings' }}>설정</a>
-  {% if session.logged_in %}<a href="{{ url_for('logout') }}">로그아웃</a>{% endif %}
-</nav>
-<main class="wrap">
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="{{ url_for('home') }}"><span class="logo">{{ icon('pencil', 18) }}</span>시험준비 포털</a>
+    {% if session.logged_in %}
+    {# aria-current: 지금 보고 있는 메뉴를 표시해요 (화면 읽기 프로그램도 알아들어요) #}
+    <nav class="menu" aria-label="주 메뉴">
+      <a href="{{ url_for('home') }}" {{ 'aria-current=page' if request.endpoint == 'home' }}>홈</a>
+      <a href="{{ url_for('study') }}" {{ 'aria-current=page' if request.endpoint == 'study' }}>암기카드</a>
+      <a href="{{ url_for('quiz.index') }}" {{ 'aria-current=page' if request.blueprint == 'quiz' }}>예상문제</a>
+      <a href="{{ url_for('library.index') }}" {{ 'aria-current=page' if request.blueprint == 'library' or request.endpoint == 'doc_view' }}>자료실</a>
+      <a href="{{ url_for('settings') }}" {{ 'aria-current=page' if request.endpoint == 'settings' }}>설정</a>
+    </nav>
+    {% endif %}
+    <div class="tools">
+      {% if session.logged_in %}
+      <a class="iconbtn" href="{{ url_for('search') }}" aria-label="검색">{{ icon('search', 18) }}</a>
+      {% endif %}
+      <button class="iconbtn" type="button" id="theme" aria-label="밝은 모드와 어두운 모드 바꾸기">
+        <span class="when-light">{{ icon('moon', 18) }}</span><span class="when-dark">{{ icon('sun', 18) }}</span>
+      </button>
+      {% if session.logged_in %}<a class="logout" href="{{ url_for('logout') }}">로그아웃</a>{% endif %}
+    </div>
+  </div>
+</header>
+<main class="wrap {% block width %}{% endblock %}">
 {# flash(): 한 번만 보여 주는 알림 메시지 (예: "파일을 올렸어요") #}
 {% for m in get_flashed_messages() %}<p class="flash">{{ m }}</p>{% endfor %}
 {% block content %}{% endblock %}
 </main>
+<script>
+// 해/달 버튼: 모드를 바꾸고, 다음에 열 때도 기억해요.
+document.getElementById('theme').addEventListener('click', function () {
+  var next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  setTheme(next);
+  try { localStorage.setItem('theme', next); } catch (e) {}
+});
+</script>
 </body>
 </html>
