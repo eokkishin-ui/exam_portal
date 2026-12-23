@@ -56,6 +56,7 @@
 <div class="card empty">
   {% if filters.scope == 'hideKnown' %}<b>이 범위는 모두 외웠어요!</b><p>"외운 카드: 모두 포함"으로 바꾸면 다시 볼 수 있어요.</p>
   {% elif filters.scope == 'missOnly' %}<b>헷갈린 카드가 없어요.</b>
+  {% elif filters.scope == 'noted' %}<b>아직 메모한 카드가 없어요.</b><p>카드의 정답을 보면 아래쪽에 메모 칸이 나와요.</p>
   {% elif kinds|length == 1 %}<b>카드 파일이 아직 없어요.</b><p>data 폴더에 이 과목의 카드 파일을 올린 뒤 Reload 하세요.</p>
   {% else %}<b>조건에 맞는 카드가 없어요.</b>{% endif %}
 </div>
@@ -63,7 +64,7 @@
 <div class="card">
   <div class="meta">
     <span class="tag">{% if card.k in ('조문', '이론', '용어') %}{{ card.ch }}{% elif card.k == 'OX' %}{{ 'OX 점검' if filters.subject in ('gtelp', 'loss2') else '기출 변형 OX' }}{% else %}{{ card.k }}{% endif %}</span>
-    <span>{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
+    <span>{% if card.memo and not show %}<span class="hasmemo">메모 있음</span> {% endif %}{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
       {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
   </div>
 
@@ -95,6 +96,17 @@
       <div class="big">{{ card.a }}</div><span class="ref">{{ card.r }}</span>
     {% endif %}
   </div>
+
+  {# ── 내 메모: 답이 미리 보이지 않게 정답 화면에만 나와요. form="mark" 라서 아래 버튼을 눌러도 함께 저장돼요 ── #}
+  <section class="memo" id="memo">
+    <label for="memotext">내 메모</label>
+    <textarea id="memotext" name="memo" form="mark" rows="3" maxlength="{{ note_max }}" placeholder="더 기억하고 싶은 내용을 적어 두세요">
+{{ card.memo }}</textarea>
+    <div class="memofoot">
+      <span class="note">{% if card.memo %}저장됨 · {{ card.memo_when }}{% endif %}</span>
+      <button class="btn soft" form="mark" formaction="{{ url_for('note') }}">메모 저장</button>
+    </div>
+  </section>
   {% endif %}
 </div>
 
@@ -109,12 +121,28 @@
   <div class="actions"><a class="btn big" href="{{ url_for('study', id=card.id, show='1', **filters) }}">정답 보기</a></div>
   {% endif %}
 {% else %}
-  <form class="actions two" method="post" action="{{ url_for('mark') }}">
+  <form class="actions two" id="mark" method="post" action="{{ url_for('mark') }}">
+    <input type="hidden" name="memo_was" value="{{ card.memo }}">
+    {% if pick %}<input type="hidden" name="pick" value="{{ pick }}">{% endif %}
     <input type="hidden" name="card_id" value="{{ card.id }}">
     {% for k, v in filters.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
     <button class="btn big miss" name="result" value="miss">헷갈림</button>
     <button class="btn big know" name="result" value="know">외웠음</button>
   </form>
+  <script>
+  (function () {
+    var box = document.getElementById('memotext'), saved = box.value, sending = false;
+    // 메모가 길어지면 칸도 같이 늘어나요
+    function grow() { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; }
+    box.addEventListener('input', grow);
+    grow();
+    // 저장하지 않은 메모가 있는데 다른 화면으로 가려고 하면 한 번 물어봐요
+    document.getElementById('mark').addEventListener('submit', function () { sending = true; });
+    window.addEventListener('beforeunload', function (e) {
+      if (!sending && box.value !== saved) e.preventDefault();
+    });
+  })();
+  </script>
 {% endif %}
 {% endif %}
 {% endblock %}

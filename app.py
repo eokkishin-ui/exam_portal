@@ -7,6 +7,7 @@ Flask에서는 "어떤 주소(URL)로 들어오면 어떤 함수를 실행할지
   /                 → home()      : 홈 대시보드 (D-day, 진도, 오늘 학습량)
   /study            → study()     : 암기카드 공부 화면
   /mark  (POST)     → mark()      : '외웠음/헷갈림' 결과 저장
+  /note  (POST)     → note()      : 카드에 적은 내 메모 저장
   /search           → search()    : 카드·문제·자료 한꺼번에 찾기
   /settings         → settings()  : 시험 날짜 바꾸기
   /reset (POST)     → reset()     : 학습 기록 초기화
@@ -41,8 +42,10 @@ app.permanent_session_lifetime = timedelta(days=30)   # '로그인 유지' 기�
 
 SUBJECT_NAMES = {code: name for code, name, _exam, _file in db.SUBJECTS}
 DOCS_DIR = db.BASE_DIR / "docs"
-SCOPES = {"all": "외운 카드: 모두 포함", "hideKnown": "외운 카드 제외", "missOnly": "헷갈린 카드만"}
+SCOPES = {"all": "외운 카드: 모두 포함", "hideKnown": "외운 카드 제외", "missOnly": "헷갈린 카드만",
+          "noted": "메모한 카드만"}
 ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
+NOTE_MAX = 5000   # 메모 한 개의 최대 글자 수
 
 
 def now_str():
@@ -274,9 +277,10 @@ def search():
     cards, questions, docs = [], [], []
     if words:
         with db.get_conn() as conn:
-            for r in conn.execute("SELECT id, subject, data FROM cards ORDER BY subject, seq"):
+            for r in conn.execute("""SELECT c.id, c.subject, c.data, n.body AS note FROM cards c
+                                     LEFT JOIN card_notes n ON n.card_id = c.id ORDER BY c.subject, c.seq"""):
                 c = json.loads(r["data"])
-                if hit(card_label(c), c.get("ch"), c.get("a"), c.get("w"), *c.get("p", []), *c.get("tx", [])):
+                if hit(card_label(c), c.get("ch"), c.get("a"), c.get("w"), r["note"], *c.get("p", []), *c.get("tx", [])):
                     cards.append(dict(title=card_label(c), sub=f'{SUBJECT_NAMES[r["subject"]]} · {c["k"]}',
                                       url=card_url(r["subject"], r["id"])))
             for r in conn.execute("SELECT id, subject, data FROM questions ORDER BY subject, seq"):
@@ -323,8 +327,9 @@ def study():
         order = "shuffle"
 
     # 조건에 맞는 카드만 고르는 SQL을 조립해요.
-    sql = """SELECT c.*, s.last_result FROM cards c
-             LEFT JOIN card_state s ON s.card_id = c.id WHERE c.subject = ?"""
+    sql = """SELECT c.*, s.last_result, n.body AS note, n.updated_at AS note_at FROM cards c
+             LEFT JOIN card_state s ON s.card_id = c.id
+             LEFT JOIN card_notes n ON n.card_id = c.id WHERE c.subject = ?"""
     params = [subject]
     if kind != "전체":
         sql += " AND c.kind = ?"; params.append(kind)
@@ -336,6 +341,8 @@ def study():
         sql += " AND (s.last_result IS NULL OR s.last_result != 'know')"
     elif scope == "missOnly":
         sql += " AND s.last_result = 'miss'"
+    elif scope == "noted":
+        sql += " AND n.card_id IS NOT NULL"
 
     sql += " ORDER BY c.seq"                  # 정리본 순서대로 정렬
 
@@ -375,13 +382,50 @@ def study():
         position = rows.index(row) + 1
         card = json.loads(row["data"])
         card["last_result"] = row["last_result"]
+        card["memo"] = row["note"] or ""       # 'note'는 카드 원본에 이미 있는 이름이라 'memo'로
+        card["memo_when"] = when_label(row["note_at"]) if row["note_at"] else ""
         card["doc_link"] = doc_link_for(subject, card)
         if pick:
             show = True
 
     return render_template("study.html", card=card, count=len(rows), show=show, pick=pick,
                            position=position, filters=filters, kinds=kinds, groups=groups,
-                           scopes=SCOPES, orders=ORDERS, subjects=SUBJECT_NAMES)
+                           scopes=SCOPES, orders=ORDERS, subjects=SUBJECT_NAMES, note_max=NOTE_MAX)
+
+
+def keep_filters():
+    """카드 화면에서 함께 보낸 필터 조건 (저장한 뒤에도 같은 조건으로 돌아가려고)."""
+    return {k: request.form.get(k, "") for k in ("subject", "kind", "grp", "star", "scope", "order")}
+
+
+def save_note(conn, card_id):
+    """메모 칸의 글을 저장해요. 고치지 않았으면 그대로 두고, 비웠으면 메모를 지워요."""
+    # 브라우저가 보내는 줄바꿈(CRLF)을 파이썬 줄바꿈 하나로 맞춰요
+    body, before = (request.form.get(k, "").replace("\r\n", "\n").strip() for k in ("memo", "memo_was"))
+    if body == before:
+        return
+    if not body:
+        conn.execute("DELETE FROM card_notes WHERE card_id = ?", (card_id,))
+        return
+    # 실제로 있는 카드일 때만 저장돼요
+    conn.execute(
+        """INSERT INTO card_notes (card_id, body, updated_at) SELECT id, ?, ? FROM cards WHERE id = ?
+           ON CONFLICT(card_id) DO UPDATE SET body = excluded.body, updated_at = excluded.updated_at""",
+        (body[:NOTE_MAX], now_str(), card_id))
+
+
+@app.route("/note", methods=["POST"])
+def note():
+    """'메모 저장' 버튼: 메모만 저장하고, 보던 카드의 정답 화면으로 돌아가요."""
+    card_id = request.form["card_id"]
+    with db.get_conn() as conn:
+        save_note(conn, card_id)
+        left = conn.execute("SELECT 1 FROM card_notes WHERE card_id = ?", (card_id,)).fetchone()
+    keep = keep_filters()
+    if keep["scope"] == "noted" and not left:
+        return redirect(url_for("study", id=card_id, **keep))   # 메모를 지워 목록에서 빠졌으면 다음 카드로
+    return redirect(url_for("study", id=card_id, show="1", pick=request.form.get("pick") or None,
+                            _anchor="memo", **keep))
 
 
 @app.route("/mark", methods=["POST"])
@@ -402,9 +446,9 @@ def mark():
             (card_id, result, now_str()))
         conn.execute("INSERT INTO study_log (card_id, result, studied_at) VALUES (?, ?, ?)",
                      (card_id, result, now_str()))
+        save_note(conn, card_id)              # 메모를 적고 '메모 저장'을 안 눌렀어도 함께 저장
     # 필터 조건은 그대로 유지한 채 다음 카드로
-    keep = {k: request.form.get(k, "") for k in ("subject", "kind", "grp", "star", "scope", "order")}
-    return redirect(url_for("study", id=card_id, **keep))
+    return redirect(url_for("study", id=card_id, **keep_filters()))
 
 
 # ─────────────────────────────── 자료실 ───────────────────────────────
