@@ -8,6 +8,7 @@ portal.db 라는 파일이 자동으로 만들어지고, 거기에 모든 기록
   exams       : 시험 이름과 시험일 (D-day 계산용)
   cards       : 암기카드 내용
   card_state  : 카드별 최근 결과(외움/헷갈림)와 횟수
+  card_notes  : 카드마다 내가 적은 메모
   study_log   : 카드를 볼 때마다 한 줄씩 쌓이는 학습 기록 (날짜별 통계용)
   app_config  : 프로그램 설정 (로그인 비밀번호의 '해시', 세션 암호 키)
   folders, files        : 자료실 폴더와 내가 올린 파일 목록
@@ -93,6 +94,11 @@ def init_db():
             know_count INTEGER DEFAULT 0,
             miss_count INTEGER DEFAULT 0,
             updated_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS card_notes (
+            card_id TEXT PRIMARY KEY,
+            body TEXT NOT NULL,              -- 내가 적은 메모 (비우면 줄 자체를 지워요)
+            updated_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS app_config (
             key TEXT PRIMARY KEY,

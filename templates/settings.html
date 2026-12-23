@@ -22,7 +22,7 @@
 </form>
 
 <h2>학습 기록</h2>
-<form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('외움/헷갈림 기록을 모두 지울까요?')">
+<form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('외움/헷갈림 기록을 모두 지울까요? 카드에 적은 메모는 남아요.')">
   <button class="btn ghost danger">학습 기록 모두 지우기</button>
 </form>
 {% endblock %}
