@@ -1,9 +1,11 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, star %}
 {% block title %}채점 결과 · {{ name }}{% endblock %}
 {% block content %}
 <p class="note"><a href="{{ url_for('quiz.index') }}">← 예상문제</a> · 오늘 {{ name }} {{ today_n }}문제 중 {{ today_c }}개 정답</p>
 <div class="card quiz">
-  <div class="meta"><span class="tag">{{ q.topic }}</span><span>{{ q.id }}{% if state and state.tries > 1 %} · {{ state.tries }}번째 풀이{% endif %}</span></div>
+  <div class="meta"><span class="tag">{{ q.topic }}</span><span>{{ q.id }}{% if state and state.tries > 1 %} · {{ state.tries }}번째 풀이{% endif %}</span>
+    {{ star('question', q.id, is_fav('question', q.id), url_for('quiz.result', subject=subject, qid=q.id, chosen=chosen, **filters)) }}</div>
   <div class="verdict {{ 'good' if ok else 'bad' }}">{{ '정답입니다!' if ok else '틀렸어요' }}</div>
   <div class="qtext">{{ q.question }}</div>
   {% if q.box %}<div class="qbox">{{ q.box }}</div>{% endif %}

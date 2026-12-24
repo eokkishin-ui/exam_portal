@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ '글 고치기' if post_id else '새 글 쓰기' }} · 좋은 자료{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('posts.view', post_id=post_id) if post_id else url_for('library.index') }}">← {{ '글로' if post_id else '좋은 자료' }}</a></p>
+<h1>{{ '글 고치기' if post_id else '새 글 쓰기' }}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form class="editor" method="post" id="editor">
+  <label>종류
+    <select name="category">{% for c in categories %}<option {{ 'selected' if post.category == c }}>{{ c }}</option>{% endfor %}</select></label>
+  <label>제목<input type="text" name="title" value="{{ post.title }}" maxlength="200" required></label>
+  <label>책 이름·지은이 또는 출처 (비워도 돼요)<input type="text" name="source" value="{{ post.source }}" maxlength="200"></label>
+  {# textarea 바로 뒤 줄바꿈 하나는 브라우저가 무시해요. 글이 빈 줄로 시작해도 안전하도록 넣어 둬요 #}
+  <label>내용<textarea name="body" rows="16" maxlength="{{ body_max }}">
+{{ post.body }}</textarea></label>
+  <button class="btn big">저장</button>
+</form>
+<script>
+// 저장하지 않고 나가려고 하면 한 번 물어봐요
+(function () {
+  var changed = false, form = document.getElementById('editor');
+  form.addEventListener('input', function () { changed = true; });
+  form.addEventListener('submit', function () { changed = false; });
+  window.addEventListener('beforeunload', function (e) { if (changed) e.preventDefault(); });
+})();
+</script>
+{% endblock %}

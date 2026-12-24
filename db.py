@@ -11,19 +11,33 @@ portal.db 라는 파일이 자동으로 만들어지고, 거기에 모든 기록
   card_notes  : 카드마다 내가 적은 메모
   study_log   : 카드를 볼 때마다 한 줄씩 쌓이는 학습 기록 (날짜별 통계용)
   app_config  : 프로그램 설정 (로그인 비밀번호의 '해시', 세션 암호 키)
-  folders, files        : 자료실 폴더와 내가 올린 파일 목록
+  folders, files        : 좋은 자료의 폴더와 내가 올린 파일 목록
+  posts                 : 좋은 자료의 글 (독후감, 요약 정리, 참고 자료)
+  scores, score_files   : 악보의 곡 정보와 악보 파일
+  score_practice        : 곡마다 연습한 날짜
+  favorites             : 즐겨찾기
+  search_log            : 검색어와 찾은 횟수 (자주 찾는 검색어용)
   questions             : 예상문제
   quiz_state, quiz_log  : 문제 풀이 결과 (문제별 최근 결과 / 풀 때마다 한 줄)
 """
 import json
+import os
 import secrets
 import sqlite3
+import time
 from pathlib import Path
+
+# 서버(PythonAnywhere)는 세계 표준시를 써서 한국보다 9시간 늦어요. 한국 시간으로 맞춰야
+# D-day와 '오늘 본 카드'가 아침 9시가 아니라 밤 12시에 바뀌어요.
+# (Windows에는 tzset이 없지만, 내 PC는 이미 한국 시간이라 괜찮아요)
+if hasattr(time, "tzset"):
+    os.environ["TZ"] = "KST-9"            # 'KST-9' = 세계 표준시보다 9시간 빠른 한국 시간
+    time.tzset()
 
 BASE_DIR = Path(__file__).parent          # 이 파일이 있는 폴더
 DB_PATH = BASE_DIR / "portal.db"          # 데이터베이스 파일 위치
 DATA_DIR = BASE_DIR / "data"              # 카드·문제 원본(JSON) 폴더
-UPLOAD_DIR = BASE_DIR / "uploads"         # 자료실에 올린 파일이 실제로 저장되는 폴더
+UPLOAD_DIR = BASE_DIR / "uploads"         # 올린 자료와 악보 파일이 실제로 저장되는 폴더
 
 # 과목 목록: (과목 코드, 화면에 보일 이름, 시험 코드, 카드 파일 이름)
 # 나중에 농어업재해보험법령 카드를 만들면 여기에 한 줄만 추가하면 돼요.
@@ -43,7 +57,7 @@ QUIZ_SUBJECTS = [
     ("gtelp", "G-TELP 문법", "questions_gtelp.json"),
 ]
 
-# 자료실 정리본: (파일 이름(확장자 빼고), 화면 제목, 과목 코드, 과목 안 범위)
+# 시험 정리본: (파일 이름(확장자 빼고), 화면 제목, 과목 코드, 과목 안 범위)
 # docs 폴더에 같은 이름의 .docx(원본)와 .html(포털에서 보기용)이 있어요.
 DOCS = [
     ("sangbeop", "상법 제4편 보험 — 원문·핵심포인트", "sangbeop", ""),
@@ -142,7 +156,51 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             card_id TEXT NOT NULL,
             result TEXT NOT NULL,
-            studied_at TEXT NOT NULL         -- 'YYYY-MM-DD HH:MM:SS' (내 컴퓨터 시간)
+            studied_at TEXT NOT NULL         -- 'YYYY-MM-DD HH:MM:SS' (한국 시간)
+        );
+        CREATE TABLE IF NOT EXISTS posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category TEXT NOT NULL,          -- 독후감 / 요약 정리 / 참고 자료
+            title TEXT NOT NULL,
+            source TEXT NOT NULL,            -- 책 이름·지은이 또는 출처 (비워도 돼요)
+            body TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS scores (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            artist TEXT NOT NULL,            -- 작곡가 또는 가수
+            instrument TEXT NOT NULL,
+            status TEXT NOT NULL,            -- 연습 전 / 연습 중 / 완성
+            link TEXT NOT NULL,              -- 참고 영상 주소
+            memo TEXT NOT NULL,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS score_files (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            score_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            stored_name TEXT NOT NULL,
+            size INTEGER NOT NULL,
+            uploaded_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS score_practice (
+            score_id INTEGER NOT NULL,
+            day TEXT NOT NULL,               -- 'YYYY-MM-DD'
+            PRIMARY KEY (score_id, day)
+        );
+        CREATE TABLE IF NOT EXISTS favorites (
+            kind TEXT NOT NULL,              -- card / question / doc / file / post / score
+            ref TEXT NOT NULL,               -- 그 항목의 번호
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (kind, ref)
+        );
+        CREATE TABLE IF NOT EXISTS search_log (
+            q TEXT PRIMARY KEY,
+            n INTEGER NOT NULL,              -- 검색한 횟수
+            last_at TEXT NOT NULL
         );
         """)
 
@@ -174,7 +232,7 @@ def init_db():
                          data=excluded.data""",
                     (q["id"], subject, q.get("topic"), number, json.dumps(q, ensure_ascii=False)))
 
-        # 자료실: 처음에는 기본 폴더 하나를 만들어 둬요.
+        # 좋은 자료: 처음에는 기본 폴더 하나를 만들어 둬요.
         if conn.execute("SELECT COUNT(*) FROM folders").fetchone()[0] == 0:
             conn.execute("INSERT INTO folders (name, created_at) VALUES ('내 자료', datetime('now','localtime'))")
         UPLOAD_DIR.mkdir(exist_ok=True)
@@ -196,6 +254,17 @@ def init_db():
                     (c["id"], subject, c["k"], c.get("g"), c.get("s", 0),
                      json.dumps(c, ensure_ascii=False), number),
                 )
+
+
+def drop_favorite(conn, kind, ref):
+    """항목을 지울 때 즐겨찾기에서도 빼요."""
+    conn.execute("DELETE FROM favorites WHERE kind = ? AND ref = ?", (kind, str(ref)))
+
+
+def used_bytes(conn):
+    """올린 자료와 악보 파일의 크기 합계."""
+    return conn.execute("""SELECT (SELECT COALESCE(SUM(size), 0) FROM files)
+                               + (SELECT COALESCE(SUM(size), 0) FROM score_files)""").fetchone()[0]
 
 
 def get_config(key):

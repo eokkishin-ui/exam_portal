@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, star %}
+{% block title %}{{ post.title }} · 좋은 자료{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('library.index') }}">← 좋은 자료</a></p>
+<div class="titlerow"><h1>{{ post.title }}</h1>{{ star('post', post.id, is_fav('post', post.id), request.path) }}</div>
+<p class="note byline"><span class="kind green">{{ post.category }}</span>{% if post.source %} {{ post.source }} ·{% endif %} {{ when }}</p>
+<article class="doc writing">{{ post.body or '아직 내용이 없어요.' }}</article>
+<div class="links">
+  <a class="btn ghost" href="{{ url_for('posts.edit', post_id=post.id) }}">고치기</a>
+  <form method="post" action="{{ url_for('posts.delete', post_id=post.id) }}" data-confirm="'{{ post.title }}' 글을 지울까요?">
+    <button class="btn ghost danger">지우기</button>
+  </form>
+</div>
+{% endblock %}

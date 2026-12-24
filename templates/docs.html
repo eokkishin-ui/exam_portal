@@ -1,12 +1,12 @@
 {% extends "base.html" %}
-{% block title %}자료실 · 시험준비 포털{% endblock %}
+{% block title %}시험 정리본 · 버개미 포털{% endblock %}
 {% block content %}
-<h1>자료실</h1>
+<h1>시험 정리본</h1>
 <p class="note">정리본을 포털에서 바로 읽거나, 원본 Word 파일로 내려받을 수 있어요.</p>
 <div class="doclist">
   {% for d in items %}
   <div class="docitem">
-    <div><div class="t">{{ d.title }}</div><div class="s">{{ d.subject }} · Word {{ d.size }}KB</div></div>
+    <div><div class="t">{{ d.title }}</div><div class="s">{{ d.subject }} · Word {{ d.size }}</div></div>
     <div class="links">
       <a class="btn" href="{{ url_for('doc_view', slug=d.slug) }}">읽기</a>
       <a class="btn ghost" href="{{ url_for('doc_download', slug=d.slug) }}">내려받기</a>

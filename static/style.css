@@ -5,9 +5,10 @@
   --bg:#f6f7fb; --paper:#fff; --head:#fff; --ink:#141826; --mute:#5b6275; --line:#e5e7ef;
   --chip:#f1f3f8; --track:#e8ebf3;
   --brand:#4f46e5; --brandHover:#4338ca; --link:#4338ca; --brandBg:#eef0ff;  /* 대표 색(남보라) */
-  --blue:#2f5fd0; --blueBg:#e6eeff;       /* 암기카드 */
-  --orange:#b4560f; --orangeBg:#fdeedf;   /* 예상문제 */
-  --green:#137a55; --greenBg:#e2f5ec;     /* 자료실 */
+  --blue:#2f5fd0; --blueBg:#e6eeff;       /* 시험 준비, 암기카드 */
+  --violet:#7c3aad; --violetBg:#f4e8fd;   /* 예상문제 */
+  --green:#137a55; --greenBg:#e2f5ec;     /* 좋은 자료 */
+  --orange:#b4560f; --orangeBg:#fdeedf;   /* 악보 */
   --yel:#fff8d6; --yelEdge:#e6c400; --star:#a87900;
   --red:#c8322a; --redBg:#fdeceb; --redLine:#f0b9b4;
   --ok:#137a55; --okBg:#e2f5ec; --okLine:#a9d8bf;
@@ -20,6 +21,7 @@
   --chip:#1e2536; --track:#252d40;
   --link:#a5b4fc; --brandBg:#23264d;
   --blue:#8ab4ff; --blueBg:#1c2a4a;
+  --violet:#d3a4f5; --violetBg:#372348;
   --orange:#ffb070; --orangeBg:#3d2a18;
   --green:#5fd3a6; --greenBg:#173a31;
   --yel:#2f2a14; --yelEdge:#b79a1c; --star:#f2c94c;
@@ -46,7 +48,8 @@ a{color:var(--link)}
 .logout{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:14px;color:var(--mute);text-decoration:none}
 :root:not([data-theme=dark]) .when-dark,:root[data-theme=dark] .when-light{display:none}
 @media (max-width:720px){
-  .topin{padding:10px 16px 6px}
+  .topin{padding:10px 16px 6px;column-gap:8px}
+  .tools .logout{display:none}   /* 자리가 좁아서 휴대폰에서는 설정 화면의 로그아웃을 써요 */
   .menu{order:3;flex-basis:100%;gap:0}
   .menu a{flex:1 1 auto;padding:0 6px}
 }
@@ -76,6 +79,7 @@ h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:32px 0 12px}
 
 /* 홈: 큰 카드 3개. 영역마다 --c(글자·선)와 --cBg(옅은 배경) 색만 달라요 */
 .blue{--c:var(--blue);--cBg:var(--blueBg)}
+.violet{--c:var(--violet);--cBg:var(--violetBg)}
 .orange{--c:var(--orange);--cBg:var(--orangeBg)}
 .green{--c:var(--green);--cBg:var(--greenBg)}
 .areas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin:28px 0 16px}
@@ -124,7 +128,7 @@ h2{font-size:18px;font-weight:700;letter-spacing:-.01em;margin:32px 0 12px}
 .srow.small{font-size:14px;color:var(--mute)}
 .meter{height:8px;background:var(--track);border-radius:99px;margin:10px 0;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:99px;background:var(--blue)}
-.quizbox .meter i{background:var(--orange)}
+.quizbox .meter i{background:var(--violet)}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 
 /* 홈: 14일 막대그래프 (HTML 막대) */
@@ -212,7 +216,7 @@ input[type=password]{font:inherit;font-size:16px;padding:10px 12px;border-radius
 .big{white-space:pre-line}
 .doclink{display:inline-flex;align-items:center;min-height:40px;margin-top:6px;font-weight:500}
 
-/* 자료실 */
+/* 좋은 자료, 정리본 */
 .doclist{display:grid;gap:12px}
 .docitem{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 .docitem .grow{flex:1 1 200px}
@@ -238,7 +242,7 @@ input[type=password]{font:inherit;font-size:16px;padding:10px 12px;border-radius
 
 /* 알림 메시지 */
 .flash{background:var(--okBg);color:var(--ok);border:1px solid var(--okLine);border-radius:10px;padding:10px 14px;font-weight:500}
-/* 자료실 폴더·파일 */
+/* 좋은 자료의 폴더·파일 */
 a.folderitem{text-decoration:none;color:var(--ink)}
 a.folderitem:hover{border-color:var(--blue)}
 .folderitem .go{color:var(--link);font-weight:500}
@@ -287,3 +291,61 @@ label.choice:hover{border-color:var(--blue)}
 /* 정리본의 핵심포인트 상자 (재배학 정리본) */
 .doc blockquote{margin:12px 0;background:var(--yel);border-left:4px solid var(--yelEdge);border-radius:8px;padding:8px 16px}
 .doc blockquote p{margin:6px 0}
+
+/* 시험 준비 안쪽 메뉴 */
+.subnav{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.subnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px;white-space:nowrap;border-bottom:2px solid transparent}
+.subnav a:hover{color:var(--ink)}
+.subnav a[aria-current=page]{color:var(--blue);border-color:var(--blue);font-weight:700}
+
+/* 제목 옆에 버튼이나 별이 붙는 줄 */
+.titlerow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.titlerow h1{margin-bottom:0}
+.titlerow .btn{flex:none}
+.byline{margin:-8px 0 16px}
+.byline .kind{margin-right:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips+.chips{margin-top:8px}
+a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.panel.list,.scorelist{margin-top:14px}
+
+/* 즐겨찾기 별 */
+.favform{flex:none;margin:0}
+.fav{width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:none;color:var(--mute);cursor:pointer}
+.fav:hover{background:var(--chip)}
+.fav[aria-pressed=true]{color:var(--star)}
+.fav[aria-pressed=true] .icon{fill:currentColor}
+.meta{align-items:center}
+.meta .favform{margin:-10px -10px -10px 0}
+.meta>.tag{flex:1}
+.starline{display:flex;justify-content:flex-end;margin:-12px 0 4px}
+.favs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.favs a{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border-radius:10px;background:var(--chip);color:var(--ink);text-decoration:none;font-size:15px}
+.favs i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--c)}
+.favs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{font-size:14px;margin-bottom:12px}
+
+/* 홈: 자주 찾는 검색어 */
+.popular{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.popular .note{margin:0}
+.srow.oneline{flex-wrap:nowrap}
+.srow.oneline span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow.oneline .note{flex:none}
+
+/* 글쓰기와 악보 올리기 */
+.editor{display:grid;gap:16px}
+.editor label{display:grid;gap:6px;font-weight:600}
+.editor input,.editor select{font-weight:400}
+.editor textarea{width:100%;font:inherit;font-weight:400;line-height:1.8;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;resize:vertical}
+input[type=url]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);min-height:44px;background:var(--paper)}
+.writing{white-space:pre-line;line-height:1.85}
+.links form{margin:0}
+
+/* 악보 보기 */
+.practice{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.practice form{margin:0}
+.sheet{margin:16px 0 24px}
+.sheet .preview{display:block;width:100%;background:#fff}
+.sheetfoot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;margin-top:8px;font-size:14px}
+.sheetfoot .note{flex:1 1 160px}
+.sheetfoot form{margin:0}

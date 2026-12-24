@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}예상문제 · 시험준비 포털{% endblock %}
+{% block title %}예상문제 · 버개미 포털{% endblock %}
 {% block content %}
 <h1>예상문제</h1>
 <p class="note">4지선다 문제를 먼저 풀고, 채점한 뒤 정답과 해설을 확인해요. 실제 시험처럼 손해평가사는 과목당 25문항, G-TELP 문법은 26문항씩 풀어 보는 것도 좋아요.</p>
@@ -8,7 +8,7 @@
 {% for s in stats %}
 <section class="subject quizbox">
   <div class="srow">
-    <b class="withicon"><span class="aicon orange">{{ icon('quiz', 22) }}</span>{{ s.name }}</b>
+    <b class="withicon"><span class="aicon violet">{{ icon('quiz', 22) }}</span>{{ s.name }}</b>
     <span>{{ s.solved }} / {{ s.total }}문제 풀이{% if s.rate is not none %} · 정답률 <b>{{ s.rate }}%</b>{% endif %}</span>
   </div>
   <div class="meter"><i style="width: {{ (s.solved / s.total * 100)|round if s.total else 0 }}%"></i></div>
@@ -24,7 +24,7 @@
     </div>
   </details>
   {% if s.solved %}
-  <form method="post" action="{{ url_for('quiz.reset', subject=s.code) }}" onsubmit="return confirm('{{ s.name }} 풀이 기록을 지우고 처음부터 풀까요?')">
+  <form method="post" action="{{ url_for('quiz.reset', subject=s.code) }}" data-confirm="{{ s.name }} 풀이 기록을 지우고 처음부터 풀까요?">
     <button class="linkbtn">풀이 기록 초기화</button>
   </form>
   {% endif %}

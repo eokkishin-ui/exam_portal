@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}악보 · 버개미 포털{% endblock %}
+{% block content %}
+<div class="titlerow"><h1>악보</h1><a class="btn" href="{{ url_for('scores.new') }}">새 악보 올리기</a></div>
+{% if not total %}
+<div class="card empty"><b>아직 악보가 없어요.</b><p>PDF나 휴대폰으로 찍은 악보 사진을 올려 보세요.</p></div>
+{% else %}
+{% if instruments %}
+<div class="chips" role="group" aria-label="악기">
+  <a class="chip {{ 'on' if not instrument }}" href="{{ url_for('scores.index', status=status or None) }}">모든 악기</a>
+  {% for i in instruments %}<a class="chip {{ 'on' if instrument == i }}" href="{{ url_for('scores.index', instrument=i, status=status or None) }}">{{ i }}</a>{% endfor %}
+</div>
+{% endif %}
+<div class="chips" role="group" aria-label="연습 상태">
+  <a class="chip {{ 'on' if not status }}" href="{{ url_for('scores.index', instrument=instrument or None) }}">모든 상태</a>
+  {% for s in statuses %}<a class="chip {{ 'on' if status == s }}" href="{{ url_for('scores.index', instrument=instrument or None, status=s) }}">{{ s }}</a>{% endfor %}
+</div>
+<div class="doclist scorelist">
+  {% for s in scores %}
+  <a class="docitem folderitem" href="{{ url_for('scores.view', score_id=s.id) }}">
+    <span class="aicon orange">{{ icon('music', 22) }}</span>
+    <div class="grow"><div class="t">{{ s.title }}</div>
+      <div class="s">{{ [s.artist, s.instrument]|select|join(' · ') or '곡 정보 없음' }} · {{ '파일 %d개'|format(s.files) if s.files else '파일 없음' }}{% if s.practiced %} · {{ s.practiced }}일 연습{% endif %}</div></div>
+    <span class="kind orange">{{ s.status }}</span>
+  </a>
+  {% else %}
+  <p class="note">조건에 맞는 악보가 없어요.</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

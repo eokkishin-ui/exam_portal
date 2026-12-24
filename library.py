@@ -1,11 +1,11 @@
 """
-library.py — 자료실 (폴더 만들기, 내 PC에서 파일 올리기, 보기, 내려받기, 지우기)
+library.py — 좋은 자료 (글 목록, 폴더 만들기, 내 PC에서 파일 올리기, 보기, 내려받기, 지우기)
 
 '블루프린트(Blueprint)'는 기능 하나를 별도 파일로 떼어 낸 묶음이에요.
 app.py 에서 app.register_blueprint(library.bp) 로 붙여서 써요.
 이 파일의 화면 주소는 모두 /library 로 시작해요.
 
-  /library                       → 폴더 목록 + 기본 정리본
+  /library                       → 글 목록 + 폴더 목록 (글쓰기는 posts.py)
   /library/folder/<번호>          → 폴더 안 파일 목록, 올리기
   /library/file/<번호>            → 파일 보기 (PDF·그림·글·Word)
   /library/file/<번호>/download   → 내려받기
@@ -19,6 +19,8 @@ from flask import (Blueprint, abort, flash, redirect, render_template, request,
                    send_from_directory, url_for)
 
 import db
+import posts
+from common import when_label
 
 bp = Blueprint("library", __name__, url_prefix="/library")
 
@@ -54,21 +56,36 @@ def get_file(file_id):
     return f
 
 
-# ─────────────── 폴더 목록 ───────────────
+def store_file(f, allowed):
+    """올린 파일 하나를 uploads 폴더에 저장하고 (이름, 저장 이름, 크기)를 돌려줘요. 안 되는 종류면 None."""
+    name = Path(f.filename).name                          # 경로는 빼고 파일 이름만
+    ext = ext_of(name)
+    if ext not in allowed:
+        return None
+    stored = f"{uuid.uuid4().hex}.{ext}"                  # 저장 이름은 무작위 (한글·겹침 문제 방지)
+    path = db.UPLOAD_DIR / stored
+    f.save(path)
+    return name, stored, path.stat().st_size
+
+
+# ─────────────── 글 목록과 폴더 목록 ───────────────
 @bp.route("/")
 def index():
+    category = request.args.get("category", "")
+    if category not in posts.CATEGORIES:
+        category = ""
     with db.get_conn() as conn:
         folders = conn.execute(
             """SELECT f.id, f.name, COUNT(x.id) AS n, COALESCE(SUM(x.size), 0) AS total
                FROM folders f LEFT JOIN files x ON x.folder_id = f.id
                GROUP BY f.id ORDER BY f.name""").fetchall()
-        used = conn.execute("SELECT COALESCE(SUM(size), 0) FROM files").fetchone()[0]
-    builtin = []
-    for slug, title, subj, _grp in db.DOCS:
-        path = db.BASE_DIR / "docs" / f"{slug}.docx"
-        if path.exists():
-            builtin.append(dict(slug=slug, title=title, size=human_size(path.stat().st_size)))
-    return render_template("library.html", folders=folders, builtin=builtin,
+        used = db.used_bytes(conn)
+        counts = dict(conn.execute("SELECT category, COUNT(*) FROM posts GROUP BY category").fetchall())
+        rows = conn.execute("""SELECT id, category, title, source, updated_at FROM posts
+                               WHERE ? IN ('', category) ORDER BY updated_at DESC, id DESC""", (category,)).fetchall()
+    written = [dict(p, when=when_label(p["updated_at"])) for p in rows]
+    return render_template("library.html", folders=folders, posts=written, category=category, counts=counts,
+                           categories=posts.CATEGORIES, doc_count=len(db.DOCS),
                            used=human_size(used), human_size=human_size)
 
 
@@ -105,19 +122,14 @@ def upload(folder_id):
     for f in request.files.getlist("files"):            # 여러 파일을 한 번에 받을 수 있어요
         if not f or not f.filename:
             continue
-        name = Path(f.filename).name                      # 경로는 빼고 파일 이름만
-        ext = ext_of(name)
-        if ext not in ALLOWED:
-            skipped.append(name)
+        stored = store_file(f, ALLOWED)
+        if stored is None:
+            skipped.append(f.filename)
             continue
-        stored = f"{uuid.uuid4().hex}.{ext}"              # 저장 이름은 무작위 (한글·겹침 문제 방지)
-        path = db.UPLOAD_DIR / stored
-        f.save(path)
         with db.get_conn() as conn:
             conn.execute("""INSERT INTO files (folder_id, name, stored_name, size, uploaded_at)
                             VALUES (?, ?, ?, ?, ?)""",
-                         (folder_id, name, stored, path.stat().st_size,
-                          datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
+                         (folder_id, *stored, datetime.now().strftime("%Y-%m-%d %H:%M:%S")))
         saved += 1
     if saved:
         flash(f"{saved}개 파일을 올렸어요.")
@@ -141,8 +153,9 @@ def folder_delete(folder_id):
     """폴더와 그 안의 파일을 모두 지워요."""
     get_folder(folder_id)
     with db.get_conn() as conn:
-        for f in conn.execute("SELECT stored_name FROM files WHERE folder_id = ?", (folder_id,)):
+        for f in conn.execute("SELECT id, stored_name FROM files WHERE folder_id = ?", (folder_id,)).fetchall():
             (db.UPLOAD_DIR / f["stored_name"]).unlink(missing_ok=True)
+            db.drop_favorite(conn, "file", f["id"])
         conn.execute("DELETE FROM files WHERE folder_id = ?", (folder_id,))
         conn.execute("DELETE FROM folders WHERE id = ?", (folder_id,))
     flash("폴더를 지웠어요.")
@@ -202,6 +215,7 @@ def delete(file_id):
     (db.UPLOAD_DIR / f["stored_name"]).unlink(missing_ok=True)
     with db.get_conn() as conn:
         conn.execute("DELETE FROM files WHERE id = ?", (file_id,))
+        db.drop_favorite(conn, "file", file_id)
     flash(f"'{f['name']}' 파일을 지웠어요.")
     return redirect(url_for("library.folder", folder_id=f["folder_id"]))
 

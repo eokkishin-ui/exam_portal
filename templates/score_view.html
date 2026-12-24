@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, star %}
+{% block title %}{{ score.title }} · 악보{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('scores.index') }}">← 악보</a></p>
+<div class="titlerow"><h1>{{ score.title }}</h1>{{ star('score', score.id, is_fav('score', score.id), request.path) }}</div>
+<p class="note byline"><span class="kind orange">{{ score.status }}</span> {{ [score.artist, score.instrument]|select|join(' · ') }}</p>
+
+<div class="panel practice">
+  <span>{% if days %}<b>{{ days|length }}일</b> 연습했어요 <span class="note">마지막 연습 {{ '오늘' if days[0] == today else days[0] }}</span>{% else %}아직 연습 기록이 없어요{% endif %}</span>
+  <form method="post" action="{{ url_for('scores.practice', score_id=score.id) }}">
+    {% if days and days[0] == today %}<button class="btn ghost">오늘 기록 취소</button>{% else %}<button class="btn">오늘 연습했어요</button>{% endif %}
+  </form>
+</div>
+{% if score.memo %}<div class="pts writing">{{ score.memo }}</div>{% endif %}
+{% if score.link %}<p><a href="{{ score.link }}" target="_blank" rel="noopener noreferrer">참고 영상 열기 →</a></p>{% endif %}
+
+{% for f in files %}
+<section class="sheet">
+  {% if f.pdf %}
+  <iframe class="pdf" src="{{ url_for('scores.raw', file_id=f.id) }}" title="{{ f.name }}"></iframe>
+  {% else %}
+  <img class="preview" src="{{ url_for('scores.raw', file_id=f.id) }}" alt="{{ score.title }} 악보 {{ loop.index }}">
+  {% endif %}
+  <div class="sheetfoot">
+    <span class="note">{{ f.name }}</span>
+    <a href="{{ url_for('scores.raw', file_id=f.id) }}" target="_blank" rel="noopener">크게 보기</a>
+    <a href="{{ url_for('scores.download', file_id=f.id) }}">내려받기</a>
+    <form method="post" action="{{ url_for('scores.file_delete', file_id=f.id) }}" data-confirm="{{ f.name }} 파일을 지울까요?"><button class="linkbtn danger">지우기</button></form>
+  </div>
+</section>
+{% else %}
+<div class="card empty"><b>아직 악보 파일이 없어요.</b><p>아래에서 PDF나 사진을 골라 올려 보세요.</p></div>
+{% endfor %}
+
+<h2>악보 파일 더 올리기</h2>
+<form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('scores.upload', score_id=score.id) }}">
+  <label class="drop"><input type="file" name="files" accept="{{ accept }}" multiple required>
+    <span>PDF나 그림 파일 고르기 (여러 개 가능, 한 번에 최대 20MB)</span></label>
+  <button class="btn">올리기</button>
+</form>
+<div class="links">
+  <a class="btn ghost" href="{{ url_for('scores.edit', score_id=score.id) }}">곡 정보 고치기</a>
+  <form method="post" action="{{ url_for('scores.delete', score_id=score.id) }}" data-confirm="'{{ score.title }}' 악보와 파일 {{ files|length }}개를 모두 지울까요?">
+    <button class="btn ghost danger">이 악보 지우기</button>
+  </form>
+</div>
+{% endblock %}
