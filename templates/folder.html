@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ folder.name }} · 자료실{% endblock %}
+{% block title %}{{ folder.name }} · 좋은 자료{% endblock %}
 {% block content %}
-<p class="note"><a href="{{ url_for('library.index') }}">← 자료실</a></p>
+<p class="note"><a href="{{ url_for('library.index') }}">← 좋은 자료</a></p>
 <h1 class="withicon"><span class="aicon green">{{ icon('folder', 22) }}</span>{{ folder.name }}</h1>
 
 {# enctype="multipart/form-data" 가 있어야 파일을 보낼 수 있어요 #}
@@ -31,7 +31,7 @@
         </select>
       </form>
       {% endif %}
-      <form method="post" action="{{ url_for('library.delete', file_id=f.id) }}" onsubmit="return confirm('{{ f.name }} 파일을 지울까요?')">
+      <form method="post" action="{{ url_for('library.delete', file_id=f.id) }}" data-confirm="{{ f.name }} 파일을 지울까요?">
         <button class="linkbtn danger">지우기</button>
       </form>
     </span>
@@ -47,7 +47,7 @@
   <input type="text" name="name" value="{{ folder.name }}" maxlength="60" required aria-label="폴더 이름">
   <button class="btn ghost">이름 바꾸기</button>
 </form>
-<form method="post" action="{{ url_for('library.folder_delete', folder_id=folder.id) }}" onsubmit="return confirm('폴더와 안의 파일 {{ files|length }}개를 모두 지울까요?')">
+<form method="post" action="{{ url_for('library.folder_delete', folder_id=folder.id) }}" data-confirm="폴더와 안의 파일 {{ files|length }}개를 모두 지울까요?">
   <button class="btn ghost danger">이 폴더 지우기</button>
 </form>
 {% endblock %}

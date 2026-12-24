@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}즐겨찾기 · 버개미 포털{% endblock %}
+{% block content %}
+<h1>즐겨찾기</h1>
+{% if items %}
+<div class="panel">
+  <ul class="rows">
+    {% for r in items %}
+    <li><a href="{{ r.url }}"><span class="kind {{ r.color }}">{{ r.kind }}</span><span class="rt two">{{ r.title }}</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
+<p class="note">항목을 열어 별을 다시 누르면 즐겨찾기에서 빠져요.</p>
+{% else %}
+<div class="card empty"><b>아직 즐겨찾기가 없어요.</b><p>카드, 문제, 정리본, 글, 파일, 악보에서 별을 눌러 보세요.</p></div>
+{% endif %}
+{% endblock %}

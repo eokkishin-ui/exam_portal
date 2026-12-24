@@ -1,8 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ title }} · 자료실{% endblock %}
+{% from "_icons.html" import icon, star %}
+{% block title %}{{ title }} · 시험 정리본{% endblock %}
 {% block content %}
-<p class="note"><a href="{{ url_for('library.index') }}">← 자료실</a></p>
-<h1 id="top">{{ title }}</h1>
+<p class="note"><a href="{{ url_for('docs') }}">← 정리본</a></p>
+<div class="titlerow"><h1 id="top">{{ title }}</h1>{{ star("doc", slug, is_fav("doc", slug), request.path) }}</div>
 <div class="links" style="margin-bottom:14px">
   <a class="btn ghost" href="{{ url_for('doc_download', slug=slug) }}">Word 원본 내려받기</a>
 </div>

@@ -1,18 +1,23 @@
 """
-app.py — 시험준비 포털의 '본체' 파일
+app.py — 버개미 포털의 '본체' 파일
 
 Flask에서는 "어떤 주소(URL)로 들어오면 어떤 함수를 실행할지"를
 @app.route("주소") 로 정해 줍니다. 이 연결을 '라우트(route)'라고 불러요.
 
-  /                 → home()      : 홈 대시보드 (D-day, 진도, 오늘 학습량)
+  /                 → home()      : 홈 (시험 준비·좋은 자료·악보, 최근 항목, 즐겨찾기)
+  /exam             → exam()      : 시험 준비 (D-day, 과목별 진도, 학습량)
   /study            → study()     : 암기카드 공부 화면
   /mark  (POST)     → mark()      : '외웠음/헷갈림' 결과 저장
   /note  (POST)     → note()      : 카드에 적은 내 메모 저장
-  /search           → search()    : 카드·문제·자료 한꺼번에 찾기
+  /docs             → docs()      : 시험 정리본 목록
+  /search           → search()    : 카드·문제·자료·악보 한꺼번에 찾기
   /settings         → settings()  : 시험 날짜 바꾸기
   /reset (POST)     → reset()     : 학습 기록 초기화
   /login, /logout   → 로그인 / 로그아웃
   /setup            → 처음 실행할 때 비밀번호 만들기
+
+좋은 자료(library.py, posts.py), 악보(scores.py), 예상문제(quiz.py), 즐겨찾기(favorites.py)는
+파일을 따로 두었어요.
 
 실행 방법:  python app.py   →  브라우저에서 http://127.0.0.1:5000
 """
@@ -20,19 +25,26 @@ import json
 import math
 import random
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, timedelta
 
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import db
+import favorites
 import library
+import posts
 import quiz
+import scores
+from common import card_label, card_url, now_str, safe_next, when_label
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024   # 한 번에 올릴 수 있는 파일 크기: 20MB
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"         # 다른 사이트에서 몰래 보내는 요청 막기
-app.register_blueprint(library.bp)                    # 자료실 (library.py)
+app.register_blueprint(library.bp)                    # 좋은 자료: 폴더와 파일 (library.py)
+app.register_blueprint(posts.bp)                      # 좋은 자료: 글 (posts.py)
+app.register_blueprint(scores.bp)                     # 악보 (scores.py)
+app.register_blueprint(favorites.bp)                  # 즐겨찾기 (favorites.py)
 app.register_blueprint(quiz.bp)                       # 예상문제 (quiz.py)
 
 # 프로그램이 시작될 때(직접 실행이든, 서버(PythonAnywhere)가 불러오든) DB를 준비해요.
@@ -48,9 +60,7 @@ ORDERS = {"shuffle": "섞어서 보기", "seq": "순서대로 보기"}
 NOTE_MAX = 5000   # 메모 한 개의 최대 글자 수
 
 
-def now_str():
-    """지금 시각을 'YYYY-MM-DD HH:MM:SS' 글자로 (내 컴퓨터 시간 기준)."""
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+app.jinja_env.globals["is_fav"] = favorites.is_fav     # 화면 틀에서 별이 켜졌는지 확인할 때 써요
 
 
 @app.context_processor
@@ -104,9 +114,7 @@ def login():
         if stored and check_password_hash(stored, request.form.get("pw", "")):
             session.permanent = request.form.get("remember") == "1"
             session["logged_in"] = True
-            nxt = request.args.get("next", "")
-            # 다른 사이트로 튀지 않도록, 우리 사이트 안의 주소('/...')만 허용
-            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("home"))
+            return redirect(safe_next(request.args.get("next"), url_for("home")))
         error = "비밀번호가 맞지 않아요."
     return render_template("login.html", mode="login", error=error)
 
@@ -117,12 +125,75 @@ def logout():
     return redirect(url_for("login"))
 
 
-# ─────────────────────────────── 홈 대시보드 ───────────────────────────────
+# ─────────────────────────────── 홈 ───────────────────────────────
+def exam_list(conn):
+    """시험 이름, 날짜, 남은 날 수 (가까운 시험부터, 끝난 시험은 맨 뒤)."""
+    today = date.today()
+    rows = [dict(code=e["code"], name=e["name"], date=e["exam_date"],
+                 dday=(date.fromisoformat(e["exam_date"]) - today).days)
+            for e in conn.execute("SELECT * FROM exams ORDER BY exam_date")]
+    return sorted(rows, key=lambda e: e["dday"] < 0)
+
+
+def card_exam_dday(exams):
+    """암기카드가 있는 시험 중 가장 가까운 시험까지 남은 날 수 (없으면 None)."""
+    codes = {exam_code for _code, _name, exam_code, _file in db.SUBJECTS}
+    return min([e["dday"] for e in exams if e["code"] in codes and e["dday"] >= 0], default=None)
+
+
+def card_totals(conn):
+    """암기카드 전체 진도와 오늘 본 카드 수."""
+    row = conn.execute("""SELECT COUNT(*) AS total, COALESCE(SUM(s.last_result = 'know'), 0) AS known
+                          FROM cards c LEFT JOIN card_state s ON s.card_id = c.id""").fetchone()
+    seen = conn.execute("SELECT COUNT(*) FROM study_log WHERE studied_at LIKE ?",
+                        (date.today().isoformat() + "%",)).fetchone()[0]
+    return dict(total=row["total"], known=row["known"], today=seen,
+                pct=round(row["known"] / row["total"] * 100) if row["total"] else 0)
+
+
+def quiz_totals(conn):
+    """예상문제 전체 진도와 정답률."""
+    q = conn.execute(
+        """SELECT COUNT(*) AS total, COUNT(s.qid) AS solved, COALESCE(SUM(s.last_correct), 0) AS right_
+           FROM questions q LEFT JOIN quiz_state s ON s.qid = q.id""").fetchone()
+    return dict(total=q["total"], solved=q["solved"], wrong=q["solved"] - q["right_"],
+                pct=round(q["solved"] / q["total"] * 100) if q["total"] else 0,
+                rate=round(q["right_"] / q["solved"] * 100) if q["solved"] else None)
+
+
 @app.route("/")
 def home():
+    """첫 화면: 검색창, 큰 카드 3개(시험 준비·좋은 자료·악보), 최근 본 항목, 즐겨찾기."""
+    with db.get_conn() as conn:
+        exams = exam_list(conn)
+        file_count = conn.execute("SELECT COUNT(*) FROM files").fetchone()[0]
+        post_counts = dict(conn.execute("SELECT category, COUNT(*) FROM posts GROUP BY category").fetchall())
+        last_post = conn.execute("SELECT title, updated_at FROM posts ORDER BY updated_at DESC, id DESC").fetchone()
+        score_counts = conn.execute("""SELECT instrument, COUNT(*) AS n FROM scores WHERE instrument != ''
+                                       GROUP BY instrument ORDER BY n DESC, instrument LIMIT 4""").fetchall()
+        score_total = conn.execute("SELECT COUNT(*) FROM scores").fetchone()[0]
+        playing = conn.execute(
+            """SELECT s.title, (SELECT COUNT(*) FROM score_practice p WHERE p.score_id = s.id) AS days FROM scores s
+               WHERE s.status = '연습 중' ORDER BY s.updated_at DESC, s.id DESC""").fetchone()
+        view = dict(cards=card_totals(conn), quiz=quiz_totals(conn), recents=recent_items(conn),
+                    favs=favorites.load(conn, 6),
+                    popular=[r[0] for r in conn.execute("SELECT q FROM search_log ORDER BY n DESC, last_at DESC LIMIT 6")])
+    today = date.today()
+    return render_template("home.html", exams=exams, next_dday=card_exam_dday(exams),
+                           today_label=f"{today.month}월 {today.day}일 {'월화수목금토일'[today.weekday()]}요일",
+                           file_count=file_count, post_counts=post_counts, last_post=last_post,
+                           last_post_when=when_label(last_post["updated_at"]) if last_post else "",
+                           score_counts=score_counts, score_total=score_total, playing=playing, **view)
+
+
+# ─────────────────────────────── 시험 준비 ───────────────────────────────
+@app.route("/exam")
+def exam():
+    """시험 준비 첫 화면: D-day, 과목별 진도, 취약 카드, 최근 14일 학습량."""
     today = date.today()
     with db.get_conn() as conn:
-        exams = conn.execute("SELECT * FROM exams ORDER BY exam_date").fetchall()
+        exams = exam_list(conn)
+        ddays = {e["code"]: e["dday"] for e in exams}
 
         # 과목별 진도: 전체 카드 수, 외운 수, 헷갈린 수
         subjects = []
@@ -134,20 +205,13 @@ def home():
                    FROM cards c LEFT JOIN card_state s ON s.card_id = c.id
                    WHERE c.subject = ?""", (code,)).fetchone()
             total, known, missed = row["total"], row["known"] or 0, row["missed"] or 0
-            exam = next((e for e in exams if e["code"] == exam_code), None)
-            days_left = (date.fromisoformat(exam["exam_date"]) - today).days if exam else 0
-            left = total - known
+            days_left, left = ddays.get(exam_code, 0), total - known
             # 오늘 학습량 = 남은 카드 ÷ 남은 날짜 (최소 10장)
             daily = max(10, math.ceil(left / days_left)) if days_left > 0 and left > 0 else 0
             subjects.append(dict(code=code, name=name, total=total, known=known,
                                  missed=missed, left=left, daily=daily,
                                  pct=round(known / total * 100) if total else 0,
                                  doc_url=subject_doc_url(code)))
-
-        # 오늘 본 카드 수
-        today_count = conn.execute(
-            "SELECT COUNT(*) FROM study_log WHERE studied_at LIKE ?",
-            (today.isoformat() + "%",)).fetchone()[0]
 
         # 최근 14일 날짜별 학습량 (막대그래프용)
         start = today - timedelta(days=13)
@@ -166,53 +230,22 @@ def home():
         ).fetchall()
         weak = [dict(label=card_label(json.loads(w["data"])), miss=w["miss_count"],
                      url=card_url(w["subject"], w["id"])) for w in weak]
+        totals = dict(cards=card_totals(conn), quiz=quiz_totals(conn))
 
-        # 예상문제 카드에 보여 줄 합계 (전체, 푼 문제, 맞은 문제)
-        q = conn.execute(
-            """SELECT COUNT(*) AS total, COUNT(s.qid) AS solved, COALESCE(SUM(s.last_correct), 0) AS right_
-               FROM questions q LEFT JOIN quiz_state s ON s.qid = q.id""").fetchone()
-        quiz_sum = dict(total=q["total"], solved=q["solved"], wrong=q["solved"] - q["right_"],
-                        pct=round(q["solved"] / q["total"] * 100) if q["total"] else 0,
-                        rate=round(q["right_"] / q["solved"] * 100) if q["solved"] else None)
-
-        # 자료실 카드에 보여 줄 폴더별 파일 수
-        folders = conn.execute(
-            """SELECT f.name, COUNT(x.id) AS n FROM folders f LEFT JOIN files x ON x.folder_id = f.id
-               GROUP BY f.id ORDER BY n DESC, f.name""").fetchall()
-
-        recents = recent_items(conn)
-
-    exam_view = [dict(name=e["name"], date=e["exam_date"],
-                      dday=(date.fromisoformat(e["exam_date"]) - today).days) for e in exams]
-    # 암기카드가 있는 시험 중 가장 가까운 시험 (암기카드 칸의 D-day 표시용)
-    card_exams = {exam_code for _code, _name, exam_code, _file in db.SUBJECTS}
-    next_dday = min([(date.fromisoformat(e["exam_date"]) - today).days for e in exams
-                     if e["code"] in card_exams and e["exam_date"] >= today.isoformat()], default=None)
-
-    # 카드 전체 합계 = 과목별 숫자를 모두 더한 값
-    total, known = sum(s["total"] for s in subjects), sum(s["known"] for s in subjects)
-    card_sum = dict(total=total, known=known, pct=round(known / total * 100) if total else 0)
-
-    # 화면 위쪽 날짜는 서버가 어느 나라에 있든 한국 날짜로 보여 줘요 (한국 = UTC+9시간)
-    korea = datetime.now(timezone(timedelta(hours=9)))
-    today_label = f"{korea.month}월 {korea.day}일 {'월화수목금토일'[korea.weekday()]}요일"
-
-    return render_template("home.html", exams=exam_view, subjects=subjects, next_dday=next_dday,
-                           today_label=today_label, today_count=today_count, history=history, peak=peak,
-                           weak=weak, card_sum=card_sum, quiz_sum=quiz_sum, folders=folders,
-                           file_count=sum(f["n"] for f in folders), doc_count=len(db.DOCS), recents=recents)
+    return render_template("exam.html", exams=exams, subjects=subjects, next_dday=card_exam_dday(exams),
+                           history=history, peak=peak, weak=weak, doc_count=len(db.DOCS), **totals)
 
 
 def subject_doc_url(subject):
-    """과목의 정리본 주소. 정리본이 여러 개면 목록(자료실)으로 보내고, 없으면 None."""
+    """과목의 정리본 주소. 정리본이 여러 개면 정리본 목록으로 보내고, 없으면 None."""
     slugs = [slug for slug, _title, subj, _grp in db.DOCS if subj == subject]
     if not slugs:
         return None
-    return url_for("doc_view", slug=slugs[0]) if len(slugs) == 1 else url_for("library.index")
+    return url_for("doc_view", slug=slugs[0]) if len(slugs) == 1 else url_for("docs")
 
 
 def recent_items(conn, limit=6):
-    """최근 공부한 카드, 푼 문제, 올린 파일을 시간순으로 섞어서 돌려줘요 (홈 화면용)."""
+    """최근 공부한 카드, 푼 문제, 올린 파일, 쓴 글, 연습한 악보를 시간순으로 섞어서 돌려줘요 (홈 화면용)."""
     items = []
     for r in conn.execute(
             """SELECT c.id, c.subject, c.data, s.updated_at FROM card_state s JOIN cards c ON c.id = s.card_id
@@ -222,42 +255,21 @@ def recent_items(conn, limit=6):
     for r in conn.execute(
             """SELECT q.id, q.subject, q.data, s.updated_at FROM quiz_state s JOIN questions q ON q.id = s.qid
                ORDER BY s.updated_at DESC LIMIT ?""", (limit,)):
-        items.append(dict(kind="문제", color="orange", title=json.loads(r["data"])["question"],
+        items.append(dict(kind="문제", color="violet", title=json.loads(r["data"])["question"],
                           at=r["updated_at"], url=url_for("quiz.solve", subject=r["subject"], qid=r["id"])))
     for r in conn.execute("SELECT id, name, uploaded_at FROM files ORDER BY uploaded_at DESC LIMIT ?", (limit,)):
         items.append(dict(kind="자료", color="green", title=r["name"],
                           at=r["uploaded_at"], url=url_for("library.view", file_id=r["id"])))
+    for r in conn.execute("SELECT id, category, title, updated_at FROM posts ORDER BY updated_at DESC LIMIT ?", (limit,)):
+        items.append(dict(kind=r["category"], color="green", title=r["title"],
+                          at=r["updated_at"], url=url_for("posts.view", post_id=r["id"])))
+    for r in conn.execute("SELECT id, title, updated_at FROM scores ORDER BY updated_at DESC LIMIT ?", (limit,)):
+        items.append(dict(kind="악보", color="orange", title=r["title"],
+                          at=r["updated_at"], url=url_for("scores.view", score_id=r["id"])))
     items.sort(key=lambda i: i["at"], reverse=True)
     for i in items:
         i["when"] = when_label(i["at"])
     return items[:limit]
-
-
-def when_label(at):
-    """'2026-12-23 10:00:00' 같은 시각을 '10분 전', '어제' 처럼 읽기 쉽게 바꿔요."""
-    now, then = datetime.now(), datetime.strptime(at, "%Y-%m-%d %H:%M:%S")
-    minutes, days = int((now - then).total_seconds() // 60), (now.date() - then.date()).days
-    if minutes < 1:
-        return "방금"
-    if minutes < 60:
-        return f"{minutes}분 전"
-    if days == 0:
-        return f"{minutes // 60}시간 전"
-    if days == 1:
-        return "어제"
-    return f"{days}일 전" if days < 7 else f"{then.month}/{then.day}"
-
-
-def card_label(c):
-    """카드를 한 줄로 요약 (홈 화면 '취약 카드' 목록용)."""
-    if c["k"] in ("조문", "이론"):
-        return f'{c["no"]} {c["t"]}'
-    return c["q"]
-
-
-def card_url(subject, card_id):
-    """카드 한 장을 앞면부터 바로 여는 주소."""
-    return url_for("study", subject=subject, id=card_id, stay=1)
 
 
 # ─────────────────────────────── 검색 ───────────────────────────────
@@ -266,7 +278,7 @@ SEARCH_LIMIT = 20   # 종류마다 화면에 보여 줄 최대 개수
 
 @app.route("/search")
 def search():
-    """검색어의 낱말이 모두 들어 있는 카드, 문제, 자료를 찾아요."""
+    """검색어의 낱말이 모두 들어 있는 카드, 문제, 정리본, 자료, 악보를 찾아요."""
     q = request.args.get("q", "").strip()[:100]
     words = q.lower().split()
 
@@ -274,7 +286,7 @@ def search():
         joined = " ".join(t for t in texts if t).lower()
         return all(w in joined for w in words)
 
-    cards, questions, docs = [], [], []
+    cards, questions, guides, docs, sheets = [], [], [], [], []
     if words:
         with db.get_conn() as conn:
             for r in conn.execute("""SELECT c.id, c.subject, c.data, n.body AS note FROM cards c
@@ -288,6 +300,14 @@ def search():
                 if hit(c["question"], c.get("box"), c.get("topic"), *c["choices"]):
                     questions.append(dict(title=c["question"], sub=f'{quiz.SUBJECTS[r["subject"]]} · {c["topic"]}',
                                           url=url_for("quiz.solve", subject=r["subject"], qid=r["id"])))
+            for r in conn.execute("SELECT * FROM posts ORDER BY updated_at DESC"):
+                if hit(r["title"], r["source"], r["body"], r["category"]):
+                    docs.append(dict(title=r["title"], sub=" · ".join(filter(None, (r["category"], r["source"]))),
+                                     url=url_for("posts.view", post_id=r["id"])))
+            for r in conn.execute("SELECT * FROM scores ORDER BY title"):
+                if hit(r["title"], r["artist"], r["instrument"], r["memo"]):
+                    sheets.append(dict(title=r["title"], url=url_for("scores.view", score_id=r["id"]),
+                                       sub=" · ".join(filter(None, (r["artist"], r["instrument"], r["status"])))))
             for r in conn.execute("SELECT id, name FROM folders ORDER BY name"):
                 if hit(r["name"]):
                     docs.append(dict(title=r["name"], sub="폴더", url=url_for("library.folder", folder_id=r["id"])))
@@ -297,13 +317,25 @@ def search():
                     docs.append(dict(title=r["name"], sub=r["folder"], url=url_for("library.view", file_id=r["id"])))
         for slug, title, _subj, _grp in db.DOCS:
             if hit(title):
-                docs.append(dict(title=title, sub="기본 정리본", url=url_for("doc_view", slug=slug)))
+                guides.append(dict(title=title, sub="시험 정리본", url=url_for("doc_view", slug=slug)))
+
+        if cards or questions or guides or docs or sheets:
+            remember_search(" ".join(q.split()))
 
     groups = [dict(name="암기카드", kind="카드", color="blue", rows=cards),
-              dict(name="예상문제", kind="문제", color="orange", rows=questions),
-              dict(name="자료실", kind="자료", color="green", rows=docs)]
+              dict(name="예상문제", kind="문제", color="violet", rows=questions),
+              dict(name="시험 정리본", kind="정리본", color="blue", rows=guides),
+              dict(name="좋은 자료", kind="자료", color="green", rows=docs),
+              dict(name="악보", kind="악보", color="orange", rows=sheets)]
     return render_template("search.html", q=q, groups=groups, limit=SEARCH_LIMIT,
                            total=sum(len(g["rows"]) for g in groups))
+
+
+def remember_search(q):
+    """결과가 있었던 검색어를 세어 둬요 (홈의 '자주 찾는 검색어')."""
+    with db.get_conn() as conn:
+        conn.execute("""INSERT INTO search_log (q, n, last_at) VALUES (?, 1, ?)
+                        ON CONFLICT(q) DO UPDATE SET n = n + 1, last_at = excluded.last_at""", (q, now_str()))
 
 
 # ─────────────────────────────── 암기카드 ───────────────────────────────
@@ -451,7 +483,7 @@ def mark():
     return redirect(url_for("study", id=card_id, **keep_filters()))
 
 
-# ─────────────────────────────── 자료실 ───────────────────────────────
+# ─────────────────────────────── 시험 정리본 ───────────────────────────────
 _doc_cache = {}
 
 
@@ -480,7 +512,11 @@ def doc_link_for(subject, card):
 
 @app.route("/docs")
 def docs():
-    return redirect(url_for("library.index"))       # 예전 주소 → 새 자료실로
+    """시험 정리본 목록."""
+    items = [dict(slug=slug, title=title, subject=SUBJECT_NAMES[subj],
+                  size=library.human_size((DOCS_DIR / f"{slug}.docx").stat().st_size))
+             for slug, title, subj, _grp in db.DOCS if (DOCS_DIR / f"{slug}.docx").exists()]
+    return render_template("docs.html", items=items)
 
 
 @app.route("/docs/<slug>")
@@ -542,6 +578,15 @@ def reset():
     with db.get_conn() as conn:
         conn.execute("DELETE FROM card_state")
         conn.execute("DELETE FROM study_log")
+    return redirect(url_for("settings"))
+
+
+@app.route("/search/forget", methods=["POST"])
+def search_forget():
+    """'자주 찾는 검색어' 기록을 비워요."""
+    with db.get_conn() as conn:
+        conn.execute("DELETE FROM search_log")
+    flash("검색 기록을 지웠어요.")
     return redirect(url_for("settings"))
 
 

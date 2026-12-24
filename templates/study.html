@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}암기카드 · 시험준비 포털{% endblock %}
+{% from "_icons.html" import icon, star %}
+{% block title %}암기카드 · 버개미 포털{% endblock %}
 {% block content %}
 <h1>{{ subjects[filters.subject] }} 암기카드</h1>
 
@@ -66,6 +67,7 @@
     <span class="tag">{% if card.k in ('조문', '이론', '용어') %}{{ card.ch }}{% elif card.k == 'OX' %}{{ 'OX 점검' if filters.subject in ('gtelp', 'loss2') else '기출 변형 OX' }}{% else %}{{ card.k }}{% endif %}</span>
     <span>{% if card.memo and not show %}<span class="hasmemo">메모 있음</span> {% endif %}{% if card.s %}<span class="stars">{{ '★' * card.s }}</span>{% endif %}
       {% if card.last_result == 'know' %}최근: 외움{% elif card.last_result == 'miss' %}최근: 헷갈림{% endif %}</span>
+    {{ star('card', card.id, is_fav('card', card.id), url_for('study', id=card.id, stay=1, show='1' if show else None, pick=pick, **filters)) }}
   </div>
 
   {# ── 앞면 ── #}

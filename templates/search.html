@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}{{ q ~ ' 검색' if q else '검색' }} · 시험준비 포털{% endblock %}
+{% block title %}{{ q ~ ' 검색' if q else '검색' }} · 버개미 포털{% endblock %}
 {% block content %}
 <h1>검색</h1>
 <form class="searchbar" action="{{ url_for('search') }}" role="search">
   {{ icon('search') }}
-  <input type="search" name="q" value="{{ q }}" aria-label="포털 검색" placeholder="조문, 문제, 자료 이름으로 검색" maxlength="100" required {{ 'autofocus' if not q }}>
+  <input type="search" name="q" value="{{ q }}" aria-label="포털 검색" placeholder="시험, 독후감, 악보 제목으로 검색" maxlength="100" required {{ 'autofocus' if not q }}>
   <button class="btn">검색</button>
 </form>
 {% if q %}

@@ -1,14 +1,16 @@
 {% extends "base.html" %}
-{% block title %}{{ f.name }} · 자료실{% endblock %}
+{% from "_icons.html" import icon, star %}
+{% block title %}{{ f.name }} · 좋은 자료{% endblock %}
 {% block content %}
 <p class="note"><a href="{{ url_for('library.folder', folder_id=f.folder_id) }}">← 폴더로</a></p>
-<h1 class="fname-title">{{ f.name }}</h1>
+<div class="titlerow"><h1 class="fname-title">{{ f.name }}</h1>{{ star("file", f.id, is_fav("file", f.id), request.path) }}</div>
 <div class="links" style="margin-bottom:14px">
   <a class="btn ghost" href="{{ url_for('library.download', file_id=f.id) }}">내려받기</a>
 </div>
 {% if kind == 'pdf' %}
+  <p><a class="btn soft" href="{{ url_for('library.raw', file_id=f.id) }}" target="_blank" rel="noopener">새 창에서 크게 보기</a></p>
   <iframe class="pdf" src="{{ url_for('library.raw', file_id=f.id) }}" title="{{ f.name }}"></iframe>
-  <p class="note">PDF가 안 보이면(일부 휴대폰) 내려받기로 열어 주세요.</p>
+  <p class="note">휴대폰에서 첫 쪽만 보이거나 안 보이면 '새 창에서 크게 보기'를 눌러 주세요.</p>
 {% elif kind == 'image' %}
   <img class="preview" src="{{ url_for('library.raw', file_id=f.id) }}" alt="{{ f.name }}">
 {% elif kind == 'text' %}

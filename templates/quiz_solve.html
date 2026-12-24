@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_icons.html" import icon, star %}
 {% block title %}{{ name }} 예상문제{% endblock %}
 {% block content %}
 <p class="note"><a href="{{ url_for('quiz.index') }}">← 예상문제</a></p>
@@ -30,6 +31,8 @@
   <span>{% if filters.order == 'seq' %}<b>{{ position }}</b> / {{ count }}{% else %}{{ count }}문제 중 무작위{% endif %}</span>
   <span class="nav"><a href="{{ url_for('quiz.solve', subject=subject, after=q.id, **filters) }}">건너뛰기 →</a></span>
 </div>
+{# 별 버튼도 폼이라서, 문제 폼 바깥에 둬야 해요 (폼 안에 폼은 넣을 수 없어요) #}
+<div class="starline">{{ star('question', q.id, is_fav('question', q.id), url_for('quiz.solve', subject=subject, qid=q.id, **filters)) }}</div>
 <form class="card quiz" method="post" action="{{ url_for('quiz.answer', subject=subject) }}">
   <div class="meta"><span class="tag">{{ q.topic }}</span><span>{{ q.id }}{% if last == 1 %} · 지난번 맞음{% elif last == 0 %} · 지난번 틀림{% endif %}</span></div>
   <div class="qtext">{{ q.question }}</div>

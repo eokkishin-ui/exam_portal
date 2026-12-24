@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ '곡 정보 고치기' if score_id else '새 악보 올리기' }} · 악보{% endblock %}
+{% block content %}
+<p class="note"><a href="{{ url_for('scores.view', score_id=score_id) if score_id else url_for('scores.index') }}">← 악보</a></p>
+<h1>{{ '곡 정보 고치기' if score_id else '새 악보 올리기' }}</h1>
+{% if error %}<p class="error">{{ error }}{% if not score_id %} 파일을 골랐다면 다시 골라 주세요.{% endif %}</p>{% endif %}
+<form class="editor" method="post" enctype="multipart/form-data">
+  <label>곡 제목<input type="text" name="title" value="{{ score.title }}" maxlength="200" required></label>
+  <label>작곡가 또는 가수<input type="text" name="artist" value="{{ score.artist }}" maxlength="100"></label>
+  {# datalist: 고르거나 직접 적을 수 있는 입력 칸 #}
+  <label>악기<input type="text" name="instrument" value="{{ score.instrument }}" maxlength="30" list="instruments" placeholder="예: 피아노"></label>
+  <datalist id="instruments">{% for i in instruments %}<option value="{{ i }}">{% endfor %}</datalist>
+  <label>연습 상태
+    <select name="status">{% for s in statuses %}<option {{ 'selected' if score.status == s }}>{{ s }}</option>{% endfor %}</select></label>
+  {% if not score_id %}
+  <label>악보 파일 (PDF·그림, 여러 개 가능, 한 번에 최대 20MB)<input type="file" name="files" accept="{{ accept }}" multiple></label>
+  {% endif %}
+  <label>참고 영상 주소 (비워도 돼요)<input type="url" name="link" value="{{ score.link }}" maxlength="500" placeholder="https://"></label>
+  <label>메모<textarea name="memo" rows="4" maxlength="5000" placeholder="예: 8마디 왼손 천천히">
+{{ score.memo }}</textarea></label>
+  <button class="btn big">저장</button>
+</form>
+{% endblock %}

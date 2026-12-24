@@ -1,11 +1,29 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% block title %}자료실 · 시험준비 포털{% endblock %}
+{% block title %}좋은 자료 · 버개미 포털{% endblock %}
 {% block content %}
-<h1>자료실</h1>
+<div class="titlerow"><h1>좋은 자료</h1><a class="btn" href="{{ url_for('posts.new', category=category or None) }}">새 글 쓰기</a></div>
 
-<h2>내 폴더</h2>
-<p class="note">폴더를 만들고 PC나 휴대폰에서 파일을 올려 두면 어디서든 볼 수 있어요. (사용 중 {{ used }})</p>
+<div class="chips" role="group" aria-label="글 종류">
+  <a class="chip {{ 'on' if not category }}" href="{{ url_for('library.index') }}">전체 {{ counts.values()|sum }}</a>
+  {% for c in categories %}
+  <a class="chip {{ 'on' if category == c }}" href="{{ url_for('library.index', category=c) }}">{{ c }} {{ counts.get(c, 0) }}</a>
+  {% endfor %}
+</div>
+{% if posts %}
+<div class="panel list">
+  <ul class="rows">
+    {% for p in posts %}
+    <li><a href="{{ url_for('posts.view', post_id=p.id) }}"><span class="kind green">{{ p.category }}</span><span class="rt two">{{ p.title }}{% if p.source %}<span class="note">{{ p.source }}</span>{% endif %}</span><span class="note">{{ p.when }}</span></a></li>
+    {% endfor %}
+  </ul>
+</div>
+{% else %}
+<div class="panel list"><p class="note">아직 {{ category or '' }} 글이 없어요. '새 글 쓰기'로 독후감이나 요약을 적어 보세요.</p></div>
+{% endif %}
+
+<h2>내 파일 폴더</h2>
+<p class="note">파일은 폴더에 모아요. PC나 휴대폰에서 파일을 올려 두면 어디서든 볼 수 있어요. (사용 중 {{ used }})</p>
 <div class="doclist">
   {% for f in folders %}
   <a class="docitem folderitem" href="{{ url_for('library.folder', folder_id=f.id) }}">
@@ -20,18 +38,5 @@
   <button class="btn">폴더 만들기</button>
 </form>
 
-<h2>기본 정리본</h2>
-<p class="note">암기카드의 "정리본에서 이 조문 보기"와 연결된 정리본이에요.</p>
-<div class="doclist">
-  {% for d in builtin %}
-  <div class="docitem">
-    <span class="aicon green">{{ icon('book', 22) }}</span>
-    <div class="grow"><div class="t">{{ d.title }}</div><div class="s">Word {{ d.size }}</div></div>
-    <div class="links">
-      <a class="btn" href="{{ url_for('doc_view', slug=d.slug) }}">읽기</a>
-      <a class="btn ghost" href="{{ url_for('doc_download', slug=d.slug) }}">내려받기</a>
-    </div>
-  </div>
-  {% endfor %}
-</div>
+<p class="note">상법, G-TELP 문법 같은 시험 정리본 {{ doc_count }}개는 <a href="{{ url_for('docs') }}">시험 준비의 정리본</a>에 있어요.</p>
 {% endblock %}

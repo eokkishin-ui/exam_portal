@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}설정 · 시험준비 포털{% endblock %}
+{% block title %}설정 · 버개미 포털{% endblock %}
 {% block content %}
 <h1>설정</h1>
 {% if message %}<p class="ok">{{ message }}</p>{% endif %}
@@ -22,7 +22,15 @@
 </form>
 
 <h2>학습 기록</h2>
-<form method="post" action="{{ url_for('reset') }}" onsubmit="return confirm('외움/헷갈림 기록을 모두 지울까요? 카드에 적은 메모는 남아요.')">
+<form method="post" action="{{ url_for('reset') }}" data-confirm="외움/헷갈림 기록을 모두 지울까요? 카드에 적은 메모는 남아요.">
   <button class="btn ghost danger">학습 기록 모두 지우기</button>
 </form>
+
+<h2>검색 기록</h2>
+<form method="post" action="{{ url_for('search_forget') }}" data-confirm="홈의 '자주 찾는 검색어'를 모두 지울까요?">
+  <button class="btn ghost danger">검색 기록 지우기</button>
+</form>
+
+<h2>로그아웃</h2>
+<a class="btn ghost" href="{{ url_for('logout') }}">이 기기에서 로그아웃</a>
 {% endblock %}
